@@ -3,7 +3,7 @@
     "id": "jobsplustools:stone_trowel"
   },
   "types": [
-    "use",
+    "use_item",
     "craft",
     "use_item",
     "smelt",

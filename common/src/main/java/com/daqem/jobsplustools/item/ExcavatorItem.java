@@ -1,11 +1,11 @@
 package com.daqem.jobsplustools.item;
 
-import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
 
-public class ExcavatorItem extends ShovelItem {
+public class ExcavatorItem extends Item {
     
     public ExcavatorItem(ToolMaterial toolMaterial, float f, float g, Properties properties) {
-        super(toolMaterial, f, g, properties);
+        super(properties.shovel(toolMaterial, f, g));
     }
 }
