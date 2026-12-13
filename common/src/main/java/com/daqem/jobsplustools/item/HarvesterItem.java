@@ -5,14 +5,14 @@ import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.IMode;
 import com.daqem.jobsplustools.item.mode.replacer.MultiBlockReplacerMode;
 import com.daqem.jobsplustools.item.mode.type.IModeType;
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.BlockTransformer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.context.UseOnContext;
@@ -23,13 +23,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
-import java.util.function.Predicate;
 
-public class HarvesterItem extends HoeItem {
+public class HarvesterItem extends Item {
 
     public HarvesterItem(ToolMaterial toolMaterial, float attackDamage, float attackSpeed, Properties properties) {
-        super(toolMaterial, attackDamage, attackSpeed, properties);
+        super(properties.hoe(toolMaterial, attackDamage, attackSpeed));
     }
 
     @Override
@@ -74,7 +72,7 @@ public class HarvesterItem extends HoeItem {
 
                                 BlockPos targetPos = clickedPos.offset(x, 0, z);
 
-                                if (tryTillBlock(context, targetPos, player, level)) {
+                                if (tryTillBlock(context, targetPos, player)) {
                                     aoeWorked = true;
                                 }
                             }
@@ -91,33 +89,17 @@ public class HarvesterItem extends HoeItem {
         return result;
     }
 
-    private boolean tryTillBlock(UseOnContext originalContext, BlockPos targetPos, Player player, Level level) {
-        BlockState state = level.getBlockState(targetPos);
+    private boolean tryTillBlock(UseOnContext originalContext, BlockPos targetPos, Player player) {
+        Holder<BlockTransformer> transformer = originalContext.getItemInHand().get(DataComponents.BLOCK_TRANSFORMER);
+        if (transformer == null) return false;
 
-        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = TILLABLES.get(state.getBlock());
-
-        if (pair != null) {
-            BlockHitResult neighborHitResult = new BlockHitResult(
-                    new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 1.0, targetPos.getZ() + 0.5),
-                    Direction.UP,
-                    targetPos,
-                    false
-            );
-            UseOnContext neighborContext = new UseOnContext(player, originalContext.getHand(), neighborHitResult);
-
-            Predicate<UseOnContext> predicate = pair.getFirst();
-            Consumer<UseOnContext> consumer = pair.getSecond();
-
-            if (predicate.test(neighborContext)) {
-                if (!level.isClientSide()) {
-                    consumer.accept(neighborContext);
-                    originalContext.getItemInHand().hurtAndBreak(1, player, originalContext.getHand().asEquipmentSlot());
-                } else {
-                    level.playSound(player, targetPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                }
-                return true;
-            }
-        }
-        return false;
+        BlockHitResult neighborHitResult = new BlockHitResult(
+                new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 1.0, targetPos.getZ() + 0.5),
+                Direction.UP,
+                targetPos,
+                false
+        );
+        // transformBlock handles the sound, drops, game event and item damage itself
+        return transformer.value().transformBlock(new UseOnContext(player, originalContext.getHand(), neighborHitResult)).consumesAction();
     }
 }

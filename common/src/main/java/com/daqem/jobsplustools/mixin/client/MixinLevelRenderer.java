@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -106,6 +107,15 @@ public class MixinLevelRenderer {
             int color = state.highContrast() ? -11010079 : ARGB.black(102);
             float lineWidth = minecraft.getWindow().getAppropriateLineWidth();
             boolean afterTerrain = state.isTranslucent();
+            // Same render type selection as vanilla's LevelRenderer#submitBlockOutline
+            RenderType outlineRenderType;
+            if (state.highContrast()) {
+                outlineRenderType = RenderTypes.linesDepthBias();
+            } else if (minecraft.gameRenderer.useImprovedTransparency()) {
+                outlineRenderType = RenderTypes.linesTranslucentNoDepthWrite();
+            } else {
+                outlineRenderType = RenderTypes.linesTranslucent();
+            }
 
             for (BlockPos pos : extraBlocks) {
                 if (pos.equals(blockPos)) continue;
@@ -124,7 +134,7 @@ public class MixinLevelRenderer {
 
                 poseStack.pushPose();
                 poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
-                submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.lines(), color, lineWidth, afterTerrain);
+                submitNodeCollector.submitShapeOutline(poseStack, shape, outlineRenderType, color, lineWidth, afterTerrain);
                 poseStack.popPose();
             }
         }

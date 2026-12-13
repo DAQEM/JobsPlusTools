@@ -3,7 +3,7 @@
     "id": "jobsplustools:netherite_trowel"
   },
   "types": [
-    "use",
+    "use_item",
     "craft",
     "smelt",
     "enchant",
