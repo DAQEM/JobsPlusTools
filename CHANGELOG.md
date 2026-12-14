@@ -4,6 +4,25 @@ All notable changes to Jobs+ Tools are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [23.1.0] - 2026-12-14
+
+### Added
+- Added an `mc-test` case that covers the wand's potion tint and the experience jar's fill level.
+
+### Changed
+- Ported Jobs+ Tools from Minecraft 26.3 to Minecraft 26.4 across Fabric and NeoForge:
+  - Updated dependencies to Fabric API `0.169.4+26.4`, NeoForge `26.4.0.31-beta`, and NeoForm `26.4-1`.
+  - Updated DAQEM library dependencies to Knot `23.2.12`, UILib `23.1.0`, YAMLConfig `23.1.0`, ArcLib `23.2.0`, ItemRestrictions `23.1.0`, and Jobs+ `23.2.0`.
+  - Updated build tooling to Fabric Loom `1.20.2` and Gradle `9.9.4`.
+  - Updated `supported_minecraft_versions`, `rootProject.name`, the `mc-test` configuration, and the GitHub Actions branch triggers (`publish.yml` → `26.4`, `test.yml` → `26.4-dev`).
+- Updated the `ItemTintSources` and `RangeSelectItemModelProperties` mixins to register the wand's potion tint and the experience jar's fill level through the client registries that replaced `ID_MAPPER` in Minecraft 26.4.
+- Added the empty block tags `jobsplustools:mineable/trowel`, `mineable/wand`, and `mineable/wrench`. The tools already referenced them, and Minecraft 26.4 no longer loads a world when a referenced tag is missing.
+- Replaced the removed `Mth.clamp` with `Math.clamp` in `JobsPlusToolsFishingHook`.
+
+### Fixed
+- Fixed wands without a potion showing a black blob at the tip.
+- Fixed the `mc-test` tilling cases failing at random when farmland dried out before it was counted.
+
 ## [22.1.0] - 2026-12-13
 
 ### Added
