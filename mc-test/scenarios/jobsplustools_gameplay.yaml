@@ -16,6 +16,8 @@ setup:
   - server.run_command: { command: "job set level alice jobsplus:builder 50" }
   - server.run_command: { command: "job set level alice jobsplus:fisherman 50" }
   - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+  # Dry farmland turns back into dirt on random ticks, which would break the tilled block counts.
+  - server.run_command: { command: "gamerule random_tick_speed 0" }
   - server.world.set_time: { time: 6000 }
   - server.world.set_weather: { weather: "clear" }
   - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
@@ -60,6 +62,30 @@ cases:
       - server.player.give: { name: "alice", item: "jobsplustools:iron_excavator", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_breaker", selected: 1, available: [0, 1] } } }
       - client.alice.wait_ticks: { ticks: 60 }
       - client.alice.screenshot: { name: "outline_3x3", must_differ_from: "outline_single_block" }
+
+  - name: wand_potion_and_experience_jar_fill_are_rendered
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_wand", count: 1 }
+      # Wait until the "Chat messages can't be verified" toast is gone, because it would make every comparison differ.
+      - client.alice.wait_ticks: { ticks: 260 }
+      - client.alice.screenshot: { name: "wand_empty" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_wand", count: 1, components: { "jobsplustools:potion_storage": { contents: { potion: "minecraft:healing" }, charges: 27, capacity: 27, is_lingering: false } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "wand_healing", must_differ_from: "wand_empty", min_dssim: 0.002 }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_experience_jar", count: 1, components: { "jobsplustools:experience": { experience: 0, capacity: 100 } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "jar_empty" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_experience_jar", count: 1, components: { "jobsplustools:experience": { experience: 100, capacity: 100 } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "jar_full", must_differ_from: "jar_empty", min_dssim: 0.002 }
 
   - name: harvester_tills_3x3_for_one_damage_per_block
     steps:

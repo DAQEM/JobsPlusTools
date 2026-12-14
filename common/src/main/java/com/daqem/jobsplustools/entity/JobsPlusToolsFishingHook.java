@@ -44,7 +44,7 @@ public class JobsPlusToolsFishingHook extends FishingHook {
 
         this.snapTo(spawnX, spawnY, spawnZ, playerYaw, playerPitch);
 
-        Vec3 velocity = new Vec3(-yawSin, Mth.clamp(-(pitchSin / pitchCos), -5.0F, 5.0F), -yawCos);
+        Vec3 velocity = new Vec3(-yawSin, Math.clamp(-(pitchSin / pitchCos), -5.0F, 5.0F), -yawCos);
         double vectorLength = velocity.length();
 
         velocity = velocity.multiply(
