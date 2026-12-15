@@ -31,7 +31,9 @@
     "fabric-api": ">=${fabric_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
-    "knot": ">=${knot_version}",
+    "knot": ">=${knot_version}"
+  },
+  "suggests": {
     "arc": ">=${arc_version}",
     "itemrestrictions": ">=${itemrestrictions_version}",
     "jobsplus": ">=${jobsplus_version}"
