@@ -138,5 +138,6 @@
   "tag.item.jobsplustools.wrenches": "Jobs+ Wrenches",
   "tag.item.jobsplustools.fishing_rods": "Jobs+ Fishing Rods",
   "tag.item.jobsplustools.experience_jars": "Jobs+ Experience Jars",
-  "tag.item.jobsplustools.wands": "Jobs+ Wands"
+  "tag.item.jobsplustools.wands": "Jobs+ Wands",
+  "entity.jobsplustools.fishing_hook": "Fishing Bobber"
 }

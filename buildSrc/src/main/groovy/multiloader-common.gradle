@@ -86,7 +86,10 @@ processResources {
             "fabric_version"          : project.fabric_version,
             "fabric_loader_version"   : project.fabric_loader_version,
             "neoforge_version"        : project.neoforge_version,
-            "knot_version"            : project.knot_version
+            "knot_version"            : project.knot_version,
+            "arc_version"             : project.arc_version,
+            "itemrestrictions_version": project.itemrestrictions_version,
+            "jobsplus_version"        : project.jobsplus_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {

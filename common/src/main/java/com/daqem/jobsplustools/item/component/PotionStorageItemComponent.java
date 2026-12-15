@@ -60,6 +60,9 @@ public record PotionStorageItemComponent(PotionContents contents, int charges, i
     }
 
     public InteractionResult addPotion(ItemStack stack, PotionContents potionContents, boolean isLingering) {
+        // Potions without effects, such as water and awkward potions, would do nothing when shot
+        if (!potionContents.hasEffects()) return InteractionResult.PASS;
+
         int correctCapacity = getCorrectCapacity(stack);
 
         if (charges >= correctCapacity) return InteractionResult.PASS;

@@ -138,5 +138,6 @@
   "tag.item.jobsplustools.wrenches": "Chaves Inglesas Jobs+",
   "tag.item.jobsplustools.fishing_rods": "Varas de Pesca Jobs+",
   "tag.item.jobsplustools.experience_jars": "Frascos de Experiência Jobs+",
-  "tag.item.jobsplustools.wands": "Varinhas Jobs+"
+  "tag.item.jobsplustools.wands": "Varinhas Jobs+",
+  "entity.jobsplustools.fishing_hook": "Boia de Pesca"
 }

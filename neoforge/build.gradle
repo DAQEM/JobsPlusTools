@@ -6,8 +6,20 @@ plugins {
 apply from: rootProject.file("gradle/scripts/publishing.gradle")
 apply from: rootProject.file("gradle/scripts/maven-publishing.gradle")
 
+configurations {
+    // Mods that are only needed in the dev runs, so they don't end up in the published POM
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
     implementation "com.daqem.knot:knot-neoforge:${project.knot_version}"
+
+    localRuntime "com.daqem.uilib:uilib-neoforge:${project.uilib_version}"
+    localRuntime "com.daqem.yamlconfig:yamlconfig-neoforge:${project.yamlconfig_version}"
+    localRuntime "com.daqem.arc:arc-neoforge:${project.arc_version}"
+    localRuntime "com.daqem.itemrestrictions:itemrestrictions-neoforge:${project.itemrestrictions_version}"
+    localRuntime "com.daqem.jobsplus:jobsplus-neoforge:${project.jobsplus_version}"
 }
 
 neoForge {

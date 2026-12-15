@@ -5,6 +5,7 @@ import com.daqem.jobsplustools.item.component.PotionStorageItemComponent;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,7 +13,10 @@ import org.jetbrains.annotations.NotNull;
  */
 public class WandPotionTintProperty implements ItemColor {
 
-    public static final int DEFAULT_COLOR = 0x00000000;
+    /**
+     * The color vanilla gives to potions without effects.
+     */
+    public static final int DEFAULT_COLOR = PotionContents.EMPTY.getColor();
     public static final int POTION_LAYER = 1;
     private static final int NO_TINT = -1;
 
@@ -22,6 +26,9 @@ public class WandPotionTintProperty implements ItemColor {
             return NO_TINT;
         }
         PotionStorageItemComponent component = itemStack.get(JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get());
-        return (component != null && component.charges() > 0) ? FastColor.ARGB32.opaque(component.getColorOr(DEFAULT_COLOR)) : DEFAULT_COLOR;
+        if (component == null || component.charges() <= 0) {
+            return NO_TINT;
+        }
+        return FastColor.ARGB32.opaque(component.getColorOr(DEFAULT_COLOR));
     }
 }
