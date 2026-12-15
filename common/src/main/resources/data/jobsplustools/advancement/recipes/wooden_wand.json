@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:wooden_wand"
+        "recipe": "jobsplustools:wooden_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

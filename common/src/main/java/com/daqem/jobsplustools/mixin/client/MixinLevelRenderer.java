@@ -10,26 +10,22 @@ import com.daqem.jobsplustools.item.mode.type.placer.MultiBlockPlacerType;
 import com.daqem.jobsplustools.item.mode.type.replacer.MultiBlockReplacerType;
 import com.daqem.jobsplustools.item.mode.type.replacer.result.ReplaceableResult;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -39,17 +35,19 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 @Mixin(LevelRenderer.class)
-public class MixinLevelRenderer {
+public abstract class MixinLevelRenderer {
 
-    @Inject(at = @At("TAIL"), method = "submitBlockOutline")
-    private void submitBlockOutline(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LevelRenderState levelRenderState, CallbackInfo ci) {
+    @Shadow
+    private static void renderShape(PoseStack poseStack, VertexConsumer consumer, VoxelShape shape, double x, double y, double z, float red, float green, float blue, float alpha) {
+        throw new AssertionError();
+    }
+
+    @Inject(at = @At("TAIL"), method = "renderHitOutline")
+    private void jobsplustools$renderHitOutline(PoseStack poseStack, VertexConsumer consumer, Entity entity, double camX, double camY, double camZ, BlockPos hitPos, BlockState hitState, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         ClientLevel level = minecraft.level;
         if (player == null || level == null) return;
-
-        BlockOutlineRenderState state = levelRenderState.blockOutlineRenderState;
-        if (state == null) return;
 
         HitResult hitResult = minecraft.hitResult;
         if (!(hitResult instanceof BlockHitResult blockHitResult) || hitResult.getType() != HitResult.Type.BLOCK)
@@ -103,20 +101,6 @@ public class MixinLevelRenderer {
 
             if (extraBlocks.isEmpty()) return;
 
-            Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
-            int color = state.highContrast() ? -11010079 : ARGB.black(102);
-            float lineWidth = minecraft.getWindow().getAppropriateLineWidth();
-            boolean afterTerrain = state.isTranslucent();
-            // Same render type selection as vanilla's LevelRenderer#submitBlockOutline
-            RenderType outlineRenderType;
-            if (state.highContrast()) {
-                outlineRenderType = RenderTypes.linesDepthBias();
-            } else if (minecraft.gameRenderer.useImprovedTransparency()) {
-                outlineRenderType = RenderTypes.linesTranslucentNoDepthWrite();
-            } else {
-                outlineRenderType = RenderTypes.linesTranslucent();
-            }
-
             for (BlockPos pos : extraBlocks) {
                 if (pos.equals(blockPos)) continue;
 
@@ -132,10 +116,8 @@ public class MixinLevelRenderer {
 
                 if (shape.isEmpty()) continue;
 
-                poseStack.pushPose();
-                poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
-                submitNodeCollector.submitShapeOutline(poseStack, shape, outlineRenderType, color, lineWidth, afterTerrain);
-                poseStack.popPose();
+                // Same color as vanilla's LevelRenderer#renderHitOutline
+                renderShape(poseStack, consumer, shape, pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ, 0.0F, 0.0F, 0.0F, 0.4F);
             }
         }
     }

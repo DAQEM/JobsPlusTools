@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld_rod",
   "textures": {
     "layer0": "jobsplustools:item/diamond_fishing_rod"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:cast": 1
+      },
+      "model": "jobsplustools:item/diamond_fishing_rod_cast"
+    }
+  ]
 }

@@ -4,6 +4,25 @@ All notable changes to Jobs+ Tools are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.1.0-PR1] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Added a `publish-snapshot.yml` workflow, which publishes `-PR` versions from the `1.21.1-snapshot` branch to the DAQEM snapshot Maven.
+
+### Changed
+- Backported Jobs+ Tools `23.1.0` from Minecraft 26.4 to Minecraft 1.21.1 across Fabric and NeoForge (Java 21, Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, Parchment `2024.11.17`, Fabric Loom Remap `1.17.21`, Gradle `9.9.4`). All tools, tiers, modes, recipes, advancements, and item restrictions of 26.4 are kept, including the copper tools.
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR1`, UILib `9.1.0-PR2`, YAMLConfig `9.1.0-PR2`, Arc `9.2.0-PR2`, Item Restrictions `9.1.0-PR1`, and Jobs+ `9.2.0-PR1`.
+- Converted the item model definitions to item models with `overrides`. The `jobsplustools:experience` and `jobsplustools:potion_charges` range properties are item model predicates on Minecraft 1.21.1, and the potion tint of wands is an item color.
+- The fishing line of our fishing rods starts from the hand that holds the rod on Fabric, as Minecraft 1.21.1 only checks for the vanilla fishing rod there.
+- **Breaking for addons:** `Identifier` is `ResourceLocation` on Minecraft 1.21.1. Jobs+ Tools' own method names are unchanged.
+- **Breaking for addons:** Minecraft 1.21.1 has no `ToolMaterial`, so the tool constructors take a `Tier`. The copper tier is `JobsPlusToolsTiers.COPPER`.
+- **Breaking for addons:** Tools extend the vanilla tool classes again (`PickaxeItem`, `AxeItem`, `ShovelItem`, `HoeItem`, `SwordItem`, and `DiggerItem`).
+
+### Removed
+- The block outline preview no longer has a high contrast variant, as Minecraft 1.21.1 doesn't have that option.
+
 ## [23.1.0] - 2026-12-14
 
 ### Added

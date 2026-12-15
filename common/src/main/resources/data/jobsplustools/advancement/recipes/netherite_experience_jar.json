@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_experience_jar"
+        "recipe": "jobsplustools:netherite_experience_jar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

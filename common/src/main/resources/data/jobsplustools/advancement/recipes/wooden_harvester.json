@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:wooden_harvester"
+        "recipe": "jobsplustools:wooden_harvester"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

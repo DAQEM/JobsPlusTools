@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:iron_compound_bow"
+        "recipe": "jobsplustools:iron_compound_bow"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

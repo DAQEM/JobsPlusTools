@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_excavator"
+        "recipe": "jobsplustools:netherite_excavator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

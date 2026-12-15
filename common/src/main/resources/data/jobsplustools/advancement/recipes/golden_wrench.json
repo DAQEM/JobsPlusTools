@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_wrench"
+        "recipe": "jobsplustools:golden_wrench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

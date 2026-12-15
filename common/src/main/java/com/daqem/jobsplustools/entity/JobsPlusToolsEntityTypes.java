@@ -5,9 +5,6 @@ import com.daqem.knot.Knot;
 import com.daqem.knot.registry.Registry;
 import com.daqem.knot.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -22,7 +19,6 @@ public interface JobsPlusToolsEntityTypes {
                             JobsPlusToolsFishingHook::new,
                             MobCategory.MISC
                     )
-                    .noLootTable()
                     .noSave()
                     .noSummon()
                     .sized(0.25F, 0.25F)
@@ -31,6 +27,6 @@ public interface JobsPlusToolsEntityTypes {
     );
 
     static <T extends Entity> RegistryEntry<EntityType<T>> entityType(String id, EntityType.Builder<T> builder) {
-        return ENTITY_TYPES.register(id, builder::build);
+        return ENTITY_TYPES.register(id, () -> builder.build(JobsPlusTools.API.getId(id).toString()));
     }
 }

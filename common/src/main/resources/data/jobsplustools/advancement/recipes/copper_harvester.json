@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:copper_harvester"
+        "recipe": "jobsplustools:copper_harvester"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

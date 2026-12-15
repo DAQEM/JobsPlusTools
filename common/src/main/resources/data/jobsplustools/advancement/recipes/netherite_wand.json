@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_wand"
+        "recipe": "jobsplustools:netherite_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

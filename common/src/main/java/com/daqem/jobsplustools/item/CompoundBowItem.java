@@ -4,28 +4,28 @@ import com.daqem.jobsplustools.JobsPlusTools;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 public class CompoundBowItem extends BowItem {
 
-    private final ToolMaterial toolMaterial;
+    private final Tier tier;
 
-    public CompoundBowItem(ToolMaterial toolMaterial, Properties properties) {
-        super(properties.durability(toolMaterial.durability()).enchantable(1));
-        this.toolMaterial = toolMaterial;
+    public CompoundBowItem(Tier tier, Properties properties) {
+        super(properties.durability(tier.getUses()));
+        this.tier = tier;
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
-        super.appendHoverText(itemStack, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        consumer.accept(JobsPlusTools.API.translatable("tooltip.bonus_damage", getBonusDamage()).copy().withStyle(JobsPlusTools.ITEM_TOOLTIP_STYLE));
+    public void appendHoverText(@NotNull ItemStack itemStack, @NotNull TooltipContext tooltipContext, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
+        super.appendHoverText(itemStack, tooltipContext, tooltipComponents, tooltipFlag);
+        tooltipComponents.add(JobsPlusTools.API.translatable("tooltip.bonus_damage", getBonusDamage()).copy().withStyle(JobsPlusTools.ITEM_TOOLTIP_STYLE));
     }
 
     public double getBonusDamage() {
-        return toolMaterial.attackDamageBonus() * 0.5 + 1.0;
+        return tier.getAttackDamageBonus() * 0.5 + 1.0;
     }
 }

@@ -1,6 +1,7 @@
 package com.daqem.jobsplustools.mixin;
 
 import com.daqem.jobsplustools.item.WrenchItem;
+import com.google.common.collect.Iterables;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +36,7 @@ public abstract class MixinArmorStand extends LivingEntity {
     public abstract void setShowArms(boolean value);
 
     @Shadow
-    public abstract boolean showArms();
+    public abstract boolean isShowArms();
 
     @Unique
     private static final EquipmentSlot[] jobsplustools$EQUIPMENT_SLOTS = new EquipmentSlot[]{
@@ -51,7 +52,7 @@ public abstract class MixinArmorStand extends LivingEntity {
     }
 
     @Inject(
-            method = "interact",
+            method = "interactAt",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/decoration/ArmorStand;getEquipmentSlotForItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EquipmentSlot;",
@@ -60,10 +61,10 @@ public abstract class MixinArmorStand extends LivingEntity {
             locals = LocalCapture.CAPTURE_FAILHARD,
             cancellable = true
     )
-    private void jobsplustools$interactAt(Player player, InteractionHand hand, Vec3 location, CallbackInfoReturnable<InteractionResult> cir, ItemStack itemStack) {
+    private void jobsplustools$interactAt(Player player, Vec3 location, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir, ItemStack itemStack) {
         if (player instanceof ServerPlayer && itemStack.getItem() instanceof WrenchItem) {
-            if (this.equipment.isEmpty()) {
-                this.setShowArms(!this.showArms());
+            if (Iterables.all(this.getAllSlots(), ItemStack::isEmpty)) {
+                this.setShowArms(!this.isShowArms());
                 cir.setReturnValue(InteractionResult.SUCCESS);
             } else {
                 // 1. Identify all damaged items on the Armor Stand
@@ -146,7 +147,7 @@ public abstract class MixinArmorStand extends LivingEntity {
                     // Cost is 1 durability per 4 points repaired (rounded up)
                     int costToWrench = (int) Math.ceil((double) totalRepaired / 4.0);
 
-                    itemStack.hurtAndBreak(costToWrench, player, hand.asEquipmentSlot());
+                    itemStack.hurtAndBreak(costToWrench, player, LivingEntity.getSlotForHand(hand));
 
                     // Play an anvil sound to indicate repair success
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(),

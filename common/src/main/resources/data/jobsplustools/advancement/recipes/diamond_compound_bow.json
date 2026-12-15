@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:diamond_compound_bow"
+        "recipe": "jobsplustools:diamond_compound_bow"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

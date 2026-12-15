@@ -7,9 +7,15 @@
     "AAA"
   ],
   "key": {
-    "A": "minecraft:glass_pane",
-    "B": "minecraft:iron_ingot",
-    "C": "jobsplustools:iron_core"
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "jobsplustools:iron_core"
+    }
   },
   "result": {
     "id": "jobsplustools:iron_experience_jar",

@@ -1,0 +1,59 @@
+{
+  "parent": "jobsplustools:item/stone_experience_jar_0",
+  "overrides": [
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.01
+      },
+      "model": "jobsplustools:item/stone_experience_jar_1"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.13375
+      },
+      "model": "jobsplustools:item/stone_experience_jar_2"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.2575
+      },
+      "model": "jobsplustools:item/stone_experience_jar_3"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.38125
+      },
+      "model": "jobsplustools:item/stone_experience_jar_4"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.505
+      },
+      "model": "jobsplustools:item/stone_experience_jar_5"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.62875
+      },
+      "model": "jobsplustools:item/stone_experience_jar_6"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.7525
+      },
+      "model": "jobsplustools:item/stone_experience_jar_7"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 0.87625
+      },
+      "model": "jobsplustools:item/stone_experience_jar_8"
+    },
+    {
+      "predicate": {
+        "jobsplustools:experience": 1.0
+      },
+      "model": "jobsplustools:item/stone_experience_jar_9"
+    }
+  ]
+}

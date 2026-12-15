@@ -7,9 +7,15 @@
     "AAA"
   ],
   "key": {
-    "A": "minecraft:glass_pane",
-    "B": "minecraft:diamond",
-    "C": "jobsplustools:diamond_core"
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "jobsplustools:diamond_core"
+    }
   },
   "result": {
     "id": "jobsplustools:diamond_experience_jar",

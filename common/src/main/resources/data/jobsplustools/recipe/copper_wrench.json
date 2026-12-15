@@ -7,8 +7,12 @@
     "A  "
   ],
   "key": {
-    "A": "minecraft:copper_ingot",
-    "C": "jobsplustools:copper_core"
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_wrench",

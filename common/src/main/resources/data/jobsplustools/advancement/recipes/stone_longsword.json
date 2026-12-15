@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:stone_longsword"
+        "recipe": "jobsplustools:stone_longsword"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

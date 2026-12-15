@@ -7,9 +7,15 @@
     "AAA"
   ],
   "key": {
-    "A": "minecraft:glass_pane",
-    "B": "minecraft:gold_ingot",
-    "C": "jobsplustools:golden_core"
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "jobsplustools:golden_core"
+    }
   },
   "result": {
     "id": "jobsplustools:golden_experience_jar",

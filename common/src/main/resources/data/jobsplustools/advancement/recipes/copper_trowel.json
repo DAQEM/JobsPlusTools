@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:copper_trowel"
+        "recipe": "jobsplustools:copper_trowel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

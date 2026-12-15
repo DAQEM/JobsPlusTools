@@ -9,8 +9,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 public class JobsPlusToolsFishingHook extends FishingHook {
 
@@ -42,7 +42,7 @@ public class JobsPlusToolsFishingHook extends FishingHook {
         double spawnY = player.getEyeY();
         double spawnZ = player.getZ() - yawCos * 0.3;
 
-        this.snapTo(spawnX, spawnY, spawnZ, playerYaw, playerPitch);
+        this.moveTo(spawnX, spawnY, spawnZ, playerYaw, playerPitch);
 
         Vec3 velocity = new Vec3(-yawSin, Math.clamp(-(pitchSin / pitchCos), -5.0F, 5.0F), -yawCos);
         double vectorLength = velocity.length();
@@ -86,11 +86,12 @@ public class JobsPlusToolsFishingHook extends FishingHook {
     }
 
     @Override
-    public void onRemoval(@NonNull RemovalReason removalReason) {
+    public void remove(@NotNull RemovalReason removalReason) {
         JobsPlusToolsPlayer player = this.getJobsPlusToolsPlayerOwner();
         if (player != null) {
             player.jobsplustools$removeFishingHook(this);
         }
+        super.remove(removalReason);
     }
 
     public boolean canFishInLava() {
@@ -104,7 +105,7 @@ public class JobsPlusToolsFishingHook extends FishingHook {
 
 
     public boolean jobsplustools$shouldStopFishing(Player player) {
-        if (player.canInteractWithLevel()) {
+        if (!player.isRemoved() && player.isAlive()) {
             ItemStack itemStack = player.getMainHandItem();
             ItemStack itemStack2 = player.getOffhandItem();
             boolean bl = itemStack.getItem() instanceof FishingRodItem;

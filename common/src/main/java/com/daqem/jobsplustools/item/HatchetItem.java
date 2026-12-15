@@ -1,11 +1,11 @@
 package com.daqem.jobsplustools.item;
 
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Tier;
 
-public class HatchetItem extends Item {
+public class HatchetItem extends AxeItem {
 
-    public HatchetItem(ToolMaterial toolMaterial, float attackDamage, float attackSpeed, Properties properties) {
-        super(properties.axe(toolMaterial, attackDamage, attackSpeed));
+    public HatchetItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
+        super(tier, properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
     }
 }

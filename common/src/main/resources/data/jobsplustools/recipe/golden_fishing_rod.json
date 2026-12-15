@@ -7,10 +7,18 @@
     "D B"
   ],
   "key": {
-    "A": "minecraft:gold_ingot",
-    "B": "minecraft:string",
-    "C": "jobsplustools:golden_core",
-    "D": "jobsplustools:golden_grip"
+    "A": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "jobsplustools:golden_core"
+    },
+    "D": {
+      "item": "jobsplustools:golden_grip"
+    }
   },
   "result": {
     "id": "jobsplustools:golden_fishing_rod",

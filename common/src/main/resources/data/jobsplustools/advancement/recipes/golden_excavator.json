@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_excavator"
+        "recipe": "jobsplustools:golden_excavator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,9 +1,15 @@
 {
   "type": "minecraft:smithing_transform",
-  "addition": "jobsplustools:netherite_core",
-  "base": "jobsplustools:diamond_hammer",
+  "addition": {
+    "item": "jobsplustools:netherite_core"
+  },
+  "base": {
+    "item": "jobsplustools:diamond_hammer"
+  },
   "result": {
     "id": "jobsplustools:netherite_hammer"
   },
-  "template": "minecraft:netherite_upgrade_smithing_template"
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  }
 }

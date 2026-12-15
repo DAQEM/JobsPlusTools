@@ -7,7 +7,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -18,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.TooltipProvider;
+import org.jetbrains.annotations.NotNull;
 
 public record PotionStorageItemComponent(PotionContents contents, int charges, int capacity, boolean isLingering) implements TooltipProvider {
 
@@ -43,14 +43,13 @@ public record PotionStorageItemComponent(PotionContents contents, int charges, i
     );
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        PotionStorageItemComponent component = dataComponentGetter.get(JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get());
-        if (component != null && component.charges() > 0) {
+    public void addToTooltip(Item.@NotNull TooltipContext tooltipContext, @NotNull Consumer<Component> consumer, @NotNull TooltipFlag tooltipFlag) {
+        if (this.charges() > 0) {
             consumer.accept(JobsPlusTools.API.translatable("tooltip.wand.shoot").withStyle(ChatFormatting.GRAY));
-            PotionContents.addPotionTooltip(component.contents().getAllEffects(), consumer, 1.0F, tooltipContext.tickRate());
-            consumer.accept(JobsPlusTools.API.translatable("tooltip.potion_storage.charges", component.charges(), component.capacity()).withStyle(ChatFormatting.GRAY));
+            PotionContents.addPotionTooltip(this.contents().getAllEffects(), consumer, 1.0F, tooltipContext.tickRate());
+            consumer.accept(JobsPlusTools.API.translatable("tooltip.potion_storage.charges", this.charges(), this.capacity()).withStyle(ChatFormatting.GRAY));
             consumer.accept(JobsPlusTools.API.translatable("tooltip.potion_storage.type", 
-                component.isLingering() ? 
+                this.isLingering() ? 
                     JobsPlusTools.API.translatable("tooltip.potion_storage.type.lingering") : 
                     JobsPlusTools.API.translatable("tooltip.potion_storage.type.splash")
             ).withStyle(ChatFormatting.GRAY));
@@ -101,7 +100,7 @@ public record PotionStorageItemComponent(PotionContents contents, int charges, i
 
     public int getColorOr(int defaultColor) {
         if (contents != null) {
-            return contents.getColorOr(defaultColor);
+            return contents.customColor().orElseGet(() -> PotionContents.getColorOptional(contents.getAllEffects()).orElse(defaultColor));
         }
         return defaultColor;
     }

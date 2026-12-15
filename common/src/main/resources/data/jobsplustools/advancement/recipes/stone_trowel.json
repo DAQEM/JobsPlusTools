@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:stone_trowel"
+        "recipe": "jobsplustools:stone_trowel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

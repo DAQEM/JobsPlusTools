@@ -7,9 +7,10 @@ import com.daqem.jobsplustools.item.mode.placer.MultiBlockPlacerModes;
 import com.daqem.jobsplustools.item.mode.type.IModeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +27,7 @@ import java.util.List;
 
 public class MultiBlockPlacerType implements IModeType {
     @Override
-    public Identifier getId() {
+    public ResourceLocation getId() {
         return JobsPlusTools.API.getId("multi_block_placer");
     }
 
@@ -91,7 +92,7 @@ public class MultiBlockPlacerType implements IModeType {
 
                 if (placeResult.consumesAction()) {
                     // Damage the trowel slightly
-                    context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
+                    context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
                     success = true;
 
                     // Successfully placed a block at this position, move to next position
@@ -100,7 +101,7 @@ public class MultiBlockPlacerType implements IModeType {
             }
         }
 
-        return success ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return success ? InteractionResult.sidedSuccess(level.isClientSide()) : InteractionResult.PASS;
     }
 
     public List<BlockPos> getBlocksToPlace(IMode selectedMode, Player player, Level level, BlockPos clickedPos, Direction clickedFace) {

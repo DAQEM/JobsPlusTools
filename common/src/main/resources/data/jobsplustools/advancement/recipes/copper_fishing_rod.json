@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:copper_fishing_rod"
+        "recipe": "jobsplustools:copper_fishing_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -7,8 +7,12 @@
     " A "
   ],
   "key": {
-    "A": "minecraft:netherite_ingot",
-    "B": "minecraft:netherite_block"
+    "A": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:netherite_block"
+    }
   },
   "result": {
     "id": "jobsplustools:netherite_core",

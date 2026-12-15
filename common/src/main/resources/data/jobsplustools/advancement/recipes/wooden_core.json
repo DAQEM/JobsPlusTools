@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:wooden_core"
+        "recipe": "jobsplustools:wooden_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

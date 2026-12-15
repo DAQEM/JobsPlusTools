@@ -1,9 +1,15 @@
 {
   "type": "minecraft:smithing_transform",
-  "addition": "jobsplustools:netherite_core",
-  "base": "jobsplustools:diamond_fishing_rod",
+  "addition": {
+    "item": "jobsplustools:netherite_core"
+  },
+  "base": {
+    "item": "jobsplustools:diamond_fishing_rod"
+  },
   "result": {
     "id": "jobsplustools:netherite_fishing_rod"
   },
-  "template": "minecraft:netherite_upgrade_smithing_template"
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  }
 }

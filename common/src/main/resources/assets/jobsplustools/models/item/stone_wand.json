@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "jobsplustools:item/stone_wand"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "jobsplustools:potion_charges": 1
+      },
+      "model": "jobsplustools:item/stone_wand_potion"
+    }
+  ]
 }

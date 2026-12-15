@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_wrench"
+        "recipe": "jobsplustools:netherite_wrench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_wand"
+        "recipe": "jobsplustools:golden_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

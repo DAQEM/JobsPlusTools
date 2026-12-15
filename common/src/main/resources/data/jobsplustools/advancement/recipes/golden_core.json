@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_core"
+        "recipe": "jobsplustools:golden_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
