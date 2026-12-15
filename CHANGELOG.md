@@ -4,6 +4,26 @@ All notable changes to Jobs+ Tools are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.1.0-PR2] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Netherite fishing rods can fish in lava. Their bobbers don't burn, float in lava, and catch the same loot as in water, including treasure in open lava. The catch is immune to fire and lava for 5 seconds, so it doesn't burn while it is reeled in. All other fishing rods still only fish in water.
+- Added Arc, Item Restrictions, and Jobs+ as required dependencies, as the item restrictions of the tools need them. They were already needed, but the mod didn't declare them.
+
+### Changed
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR2`, YAMLConfig `9.1.0-PR3`, Arc `9.2.0-PR3`, Item Restrictions `9.1.0-PR2`, and Jobs+ `9.2.0-PR2`.
+- The bobbers of our fishing rods are now `jobsplustools:fishing_hook` entities instead of `minecraft:fishing_bobber`, so that the client knows whether they float in lava.
+- The NeoForge development runs now load UILib, YAMLConfig, Arc, Item Restrictions, and Jobs+.
+
+### Fixed
+- Fixed wands accepting potions without effects, such as water bottles and awkward, mundane, and thick potions.
+- Fixed wands that already hold a potion without effects showing a black tip. They now have the color of a water bottle.
+- Fixed `jobsplustools:fishing_hook` having no renderer.
+- Fixed the fishing rod showing its uncast model while some bobbers of a multi-bobber cast are still out.
+- Fixed `fabric.mod.json` referencing an icon that doesn't exist.
+
 ## [9.1.0-PR1] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

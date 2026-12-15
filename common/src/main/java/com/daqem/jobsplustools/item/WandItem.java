@@ -74,7 +74,7 @@ public class WandItem extends DiggerItem {
                 if (!isSplash && !isLingering) continue;
 
                 PotionContents potionContents = potionStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-                if (potionContents == PotionContents.EMPTY) continue;
+                if (!potionContents.hasEffects()) continue;
 
                 if (component.addPotion(stack, potionContents, isLingering) == InteractionResult.SUCCESS) {
                     potionStack.shrink(1);

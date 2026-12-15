@@ -10,6 +10,7 @@
     "MixinAbstractArrow",
     "MixinArmorStand",
     "MixinFishingHook",
+    "MixinItemEntity",
     "MixinItemStack",
     "MixinPlayer",
     "MixinSmithingTransformRecipe"

@@ -2,6 +2,9 @@ package com.daqem.jobsplustools.entity;
 
 import com.daqem.jobsplustools.item.FishingRodItem;
 import com.daqem.jobsplustools.player.JobsPlusToolsPlayer;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -12,12 +15,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public class JobsPlusToolsFishingHook extends FishingHook {
 
-    private final boolean canFishInLava;
+    /**
+     * Synced, as the client moves the bobber itself and has to know whether it floats in lava.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_CAN_FISH_IN_LAVA = SynchedEntityData.defineId(JobsPlusToolsFishingHook.class, EntityDataSerializers.BOOLEAN);
 
     public JobsPlusToolsFishingHook(Player player, Level level, int luck, int lure, boolean canFishInLava, int hookIndex, int totalHooks) {
-        super(player, level, luck, lure);
+        super(JobsPlusToolsEntityTypes.FISHING_HOOK.get(), level, luck, lure);
+        this.setOwner(player);
+        this.getEntityData().set(DATA_CAN_FISH_IN_LAVA, canFishInLava);
 
         float playerPitch = player.getXRot();
         float playerYaw = player.getYRot();
@@ -59,13 +69,16 @@ public class JobsPlusToolsFishingHook extends FishingHook {
         this.setXRot((float)(Mth.atan2(velocity.y, velocity.horizontalDistance()) * 180.0F / (float)Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
-
-        this.canFishInLava = canFishInLava;
     }
 
     public JobsPlusToolsFishingHook(EntityType<JobsPlusToolsFishingHook> entityType, Level level) {
         super(entityType, level);
-        canFishInLava = false;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CAN_FISH_IN_LAVA, false);
     }
 
     public void jobsplustools$updateOwnerInfo(@Nullable FishingHook fishingHook) {
@@ -73,29 +86,44 @@ public class JobsPlusToolsFishingHook extends FishingHook {
         if (player != null) {
             if (fishingHook != null) {
                 player.jobsplustools$addFishingHook(this);
+                if (this.level().isClientSide()) {
+                    // The client shows the cast model of the rod while Player#fishing is set
+                    this.getPlayerOwner().fishing = this;
+                }
+            }
+        }
+    }
+
+    private void removeFromOwner() {
+        JobsPlusToolsPlayer player = this.getJobsPlusToolsPlayerOwner();
+        if (player != null) {
+            player.jobsplustools$removeFishingHook(this);
+            Player owner = this.getPlayerOwner();
+            if (owner.fishing == this) {
+                List<JobsPlusToolsFishingHook> remainingHooks = player.jobsplustools$getFishingHooks();
+                owner.fishing = remainingHooks.isEmpty() ? null : remainingHooks.getLast();
             }
         }
     }
 
     @Override
     public void onClientRemoval() {
-        JobsPlusToolsPlayer player = this.getJobsPlusToolsPlayerOwner();
-        if (player != null) {
-            player.jobsplustools$removeFishingHook(this);
-        }
+        this.removeFromOwner();
     }
 
     @Override
     public void remove(@NotNull RemovalReason removalReason) {
-        JobsPlusToolsPlayer player = this.getJobsPlusToolsPlayerOwner();
-        if (player != null) {
-            player.jobsplustools$removeFishingHook(this);
-        }
+        this.removeFromOwner();
         super.remove(removalReason);
     }
 
     public boolean canFishInLava() {
-        return this.canFishInLava;
+        return this.getEntityData().get(DATA_CAN_FISH_IN_LAVA);
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return this.canFishInLava() || super.fireImmune();
     }
 
     @Nullable

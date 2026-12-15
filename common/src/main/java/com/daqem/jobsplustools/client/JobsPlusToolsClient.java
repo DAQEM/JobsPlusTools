@@ -4,11 +4,14 @@ import com.daqem.jobsplustools.JobsPlusTools;
 import com.daqem.jobsplustools.client.item.ExperienceJarExperienceProperty;
 import com.daqem.jobsplustools.client.item.WandPotionChargesProperty;
 import com.daqem.jobsplustools.client.item.WandPotionTintProperty;
+import com.daqem.jobsplustools.entity.JobsPlusToolsEntityTypes;
 import com.daqem.jobsplustools.item.CompoundBowItem;
 import com.daqem.jobsplustools.item.FishingRodItem;
 import com.daqem.jobsplustools.item.WandItem;
 import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.knot.Knot;
 import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -38,6 +41,7 @@ public class JobsPlusToolsClient {
     };
 
     public static void initClient() {
+        Knot.ENTITY_RENDERER_REGISTRY.register(JobsPlusToolsEntityTypes.FISHING_HOOK, FishingHookRenderer::new);
     }
 
     /**

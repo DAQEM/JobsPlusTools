@@ -33,6 +33,27 @@ versionRange = "[${knot_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies."${mod_id}"]]
+modId = "arc"
+type = "required"
+versionRange = "[${arc_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "itemrestrictions"
+type = "required"
+versionRange = "[${itemrestrictions_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "jobsplus"
+type = "required"
+versionRange = "[${jobsplus_version},)"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "jobsplustools-common.mixins.json"
 
