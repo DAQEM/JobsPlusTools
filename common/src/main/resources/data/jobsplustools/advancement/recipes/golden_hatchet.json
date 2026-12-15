@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_hatchet"
+        "recipe": "jobsplustools:golden_hatchet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

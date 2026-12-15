@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:diamond_core"
+        "recipe": "jobsplustools:diamond_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -7,14 +7,11 @@ import com.daqem.jobsplustools.item.mode.replacer.MultiBlockReplacerMode;
 import com.daqem.jobsplustools.item.mode.type.IModeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.BlockTransformer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -24,10 +21,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 
-public class HarvesterItem extends Item {
+public class HarvesterItem extends HoeItem {
 
-    public HarvesterItem(ToolMaterial toolMaterial, float attackDamage, float attackSpeed, Properties properties) {
-        super(properties.hoe(toolMaterial, attackDamage, attackSpeed));
+    public HarvesterItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
+        super(tier, properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
     }
 
     @Override
@@ -42,7 +39,7 @@ public class HarvesterItem extends Item {
         Level level = context.getLevel();
         BlockPos clickedPos = context.getClickedPos();
 
-        boolean isSuccess = result == InteractionResult.SUCCESS;
+        boolean isSuccess = result.consumesAction();
         boolean isFarmland = level.getBlockState(clickedPos).is(Blocks.FARMLAND);
 
         if (!isSuccess && !isFarmland) {
@@ -78,8 +75,8 @@ public class HarvesterItem extends Item {
                             }
                         }
 
-                        if (result != InteractionResult.SUCCESS && aoeWorked) {
-                            return InteractionResult.SUCCESS;
+                        if (!isSuccess && aoeWorked) {
+                            return InteractionResult.sidedSuccess(level.isClientSide());
                         }
                     }
                 }
@@ -90,16 +87,13 @@ public class HarvesterItem extends Item {
     }
 
     private boolean tryTillBlock(UseOnContext originalContext, BlockPos targetPos, Player player) {
-        Holder<BlockTransformer> transformer = originalContext.getItemInHand().get(DataComponents.BLOCK_TRANSFORMER);
-        if (transformer == null) return false;
-
         BlockHitResult neighborHitResult = new BlockHitResult(
                 new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 1.0, targetPos.getZ() + 0.5),
                 Direction.UP,
                 targetPos,
                 false
         );
-        // transformBlock handles the sound, drops, game event and item damage itself
-        return transformer.value().transformBlock(new UseOnContext(player, originalContext.getHand(), neighborHitResult)).consumesAction();
+        // HoeItem#useOn handles the sound, drops, game event and item damage itself
+        return super.useOn(new UseOnContext(player, originalContext.getHand(), neighborHitResult)).consumesAction();
     }
 }

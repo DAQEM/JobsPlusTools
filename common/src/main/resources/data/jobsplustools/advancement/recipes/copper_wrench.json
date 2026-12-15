@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:copper_wrench"
+        "recipe": "jobsplustools:copper_wrench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

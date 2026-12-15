@@ -7,8 +7,12 @@
     "A"
   ],
   "key": {
-    "A": "minecraft:copper_ingot",
-    "B": "minecraft:leather"
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "B": {
+      "item": "minecraft:leather"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_grip",

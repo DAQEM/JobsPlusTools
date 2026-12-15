@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:stone_wand"
+        "recipe": "jobsplustools:stone_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

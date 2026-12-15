@@ -7,8 +7,12 @@
     "A  "
   ],
   "key": {
-    "A": "minecraft:iron_ingot",
-    "C": "jobsplustools:iron_core"
+    "A": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "jobsplustools:iron_core"
+    }
   },
   "result": {
     "id": "jobsplustools:iron_wrench",

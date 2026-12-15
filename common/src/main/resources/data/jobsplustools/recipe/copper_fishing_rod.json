@@ -7,10 +7,18 @@
     "D B"
   ],
   "key": {
-    "A": "minecraft:copper_ingot",
-    "B": "minecraft:string",
-    "C": "jobsplustools:copper_core",
-    "D": "jobsplustools:copper_grip"
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "B": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    },
+    "D": {
+      "item": "jobsplustools:copper_grip"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_fishing_rod",

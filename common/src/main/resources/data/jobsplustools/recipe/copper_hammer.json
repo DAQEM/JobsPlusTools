@@ -7,9 +7,15 @@
     " B "
   ],
   "key": {
-    "A": "minecraft:copper_ingot",
-    "B": "jobsplustools:copper_grip",
-    "C": "jobsplustools:copper_core"
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "B": {
+      "item": "jobsplustools:copper_grip"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_hammer",

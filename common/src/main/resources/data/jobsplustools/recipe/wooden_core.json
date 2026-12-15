@@ -7,8 +7,12 @@
     " A "
   ],
   "key": {
-    "A": "#minecraft:planks",
-    "B": "#minecraft:logs"
+    "A": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "tag": "minecraft:logs"
+    }
   },
   "result": {
     "id": "jobsplustools:wooden_core",

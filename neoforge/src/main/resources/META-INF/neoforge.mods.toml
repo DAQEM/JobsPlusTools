@@ -14,21 +14,21 @@ description = "${mod_description}"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
-mandatory = true
-versionRange = "[${neoforge_version},)"
+type = "required"
+versionRange = "[21.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "minecraft"
-mandatory = true
-versionRange = "[${minecraft_version},)"
+type = "required"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "knot"
-mandatory = true
+type = "required"
 versionRange = "[${knot_version},)"
 ordering = "AFTER"
 side = "BOTH"

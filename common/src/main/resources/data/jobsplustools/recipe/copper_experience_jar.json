@@ -7,9 +7,15 @@
     "AAA"
   ],
   "key": {
-    "A": "minecraft:glass_pane",
-    "B": "minecraft:copper_ingot",
-    "C": "jobsplustools:copper_core"
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "minecraft:copper_ingot"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_experience_jar",

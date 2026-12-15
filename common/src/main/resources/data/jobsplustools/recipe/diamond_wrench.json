@@ -7,8 +7,12 @@
     "A  "
   ],
   "key": {
-    "A": "minecraft:diamond",
-    "C": "jobsplustools:diamond_core"
+    "A": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "jobsplustools:diamond_core"
+    }
   },
   "result": {
     "id": "jobsplustools:diamond_wrench",

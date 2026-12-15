@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:copper_wand"
+        "recipe": "jobsplustools:copper_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

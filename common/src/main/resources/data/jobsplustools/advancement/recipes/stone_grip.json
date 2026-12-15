@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:stone_grip"
+        "recipe": "jobsplustools:stone_grip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

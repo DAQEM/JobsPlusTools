@@ -1,12 +1,13 @@
 package com.daqem.jobsplustools.mixin;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.daqem.jobsplustools.item.component.ExperienceItemComponent;
 import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
@@ -17,6 +18,7 @@ import com.daqem.jobsplustools.item.mode.type.IModeType;
 import com.daqem.jobsplustools.item.mode.type.replacer.BlockReplacerType;
 import com.daqem.jobsplustools.util.ExperienceHandler;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
@@ -24,12 +26,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -38,27 +39,30 @@ import net.minecraft.world.phys.BlockHitResult;
 public abstract class MixinItemStack {
 
     @Shadow
-    public abstract <T extends TooltipProvider> void addToTooltip(DataComponentType<T> type, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag);
+    protected abstract <T extends TooltipProvider> void addToTooltip(DataComponentType<T> component, Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag);
 
     @Inject(
-            method = "addDetailsToTooltip",
-            at = @At(value = "HEAD")
+            method = "getTooltipLines",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/Item;appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V"
+            )
     )
-    private void jobsplustools$addDetailsToTooltip(Item.TooltipContext context, TooltipDisplay display, Player player, TooltipFlag tooltipFlag, Consumer<Component> builder, CallbackInfo ci) {
-        this.addToTooltip(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get(), context, display, builder, tooltipFlag);
-        this.addToTooltip(JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get(), context, display, builder, tooltipFlag);
-        this.addToTooltip(JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get(), context, display, builder, tooltipFlag);
+    private void jobsplustools$addDetailsToTooltip(Item.TooltipContext context, Player player, TooltipFlag tooltipFlag, CallbackInfoReturnable<List<Component>> cir, @Local Consumer<Component> consumer) {
+        this.addToTooltip(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get(), context, consumer, tooltipFlag);
+        this.addToTooltip(JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get(), context, consumer, tooltipFlag);
+        this.addToTooltip(JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get(), context, consumer, tooltipFlag);
     }
 
     @ModifyExpressionValue(
             method = "use",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/Item;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"
+                    target = "Lnet/minecraft/world/item/Item;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;"
             )
     )
-    private InteractionResult jobsplustools$modifyUseInteractionResult(InteractionResult original, Level level, Player player, InteractionHand hand) {
-        if (!original.consumesAction() && player instanceof ServerPlayer serverPlayer) {
+    private InteractionResultHolder<ItemStack> jobsplustools$modifyUseInteractionResult(InteractionResultHolder<ItemStack> original, Level level, Player player, InteractionHand hand) {
+        if (!original.getResult().consumesAction() && player instanceof ServerPlayer serverPlayer) {
             ItemStack itemStack = (ItemStack) (Object) this;
             if (hand == InteractionHand.MAIN_HAND && itemStack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
                 ModeItemComponent modeItemComponent = itemStack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
@@ -70,7 +74,7 @@ public abstract class MixinItemStack {
                                 IModeType modeType = newModeItemComponent.getModeType();
                                 IMode selectedMode = modeType.getSelectedMode(newModeItemComponent);
                                 serverPlayer.sendSystemMessage(selectedMode.getName().withStyle(ChatFormatting.GREEN), true);
-                                return InteractionResult.SUCCESS;
+                                return InteractionResultHolder.consume(itemStack);
                             }
                         }
                     } else if (modeItemComponent.getModeType() instanceof BlockReplacerType blockReplacer) {
@@ -100,7 +104,7 @@ public abstract class MixinItemStack {
                         experienceItemComponent.insertExperience(itemStack, experienceToInsert);
                         serverPlayer.giveExperiencePoints(-experienceToInsert);
                     }
-                    return InteractionResult.SUCCESS;
+                    return InteractionResultHolder.consume(itemStack);
                 }
             }
         }

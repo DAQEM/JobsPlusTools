@@ -7,8 +7,12 @@
     "A"
   ],
   "key": {
-    "A": "minecraft:gold_ingot",
-    "B": "minecraft:leather"
+    "A": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:leather"
+    }
   },
   "result": {
     "id": "jobsplustools:golden_grip",

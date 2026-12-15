@@ -7,9 +7,15 @@
     "AAA"
   ],
   "key": {
-    "A": "minecraft:glass_pane",
-    "B": "#minecraft:planks",
-    "C": "jobsplustools:wooden_core"
+    "A": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "jobsplustools:wooden_core"
+    }
   },
   "result": {
     "id": "jobsplustools:wooden_experience_jar",

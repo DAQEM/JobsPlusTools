@@ -7,10 +7,18 @@
     " AD"
   ],
   "key": {
-    "A": "minecraft:stick",
-    "B": "jobsplustools:copper_grip",
-    "C": "jobsplustools:copper_core",
-    "D": "minecraft:string"
+    "A": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "jobsplustools:copper_grip"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    },
+    "D": {
+      "item": "minecraft:string"
+    }
   },
   "result": {
     "id": "jobsplustools:copper_compound_bow",

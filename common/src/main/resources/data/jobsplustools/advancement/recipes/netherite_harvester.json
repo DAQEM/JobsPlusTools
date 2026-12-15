@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_harvester"
+        "recipe": "jobsplustools:netherite_harvester"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

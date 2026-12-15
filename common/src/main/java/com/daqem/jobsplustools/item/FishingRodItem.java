@@ -11,11 +11,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -25,14 +25,22 @@ import java.util.List;
 
 public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
 
-    public FishingRodItem(ToolMaterial toolMaterial, Properties properties) {
-        super(properties.durability(toolMaterial.durability()).enchantable(toolMaterial.enchantmentValue()));
+    private final Tier tier;
+
+    public FishingRodItem(Tier tier, Properties properties) {
+        super(properties.durability(tier.getUses()));
+        this.tier = tier;
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
-        if (player.isCrouching()) return InteractionResult.PASS;
+    public int getEnchantmentValue() {
+        return this.tier.getEnchantmentValue();
+    }
+
+    @Override
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
+        if (player.isCrouching()) return InteractionResultHolder.pass(itemStack);
 
         if (itemStack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
             ModeItemComponent modeItemComponent = itemStack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
@@ -50,7 +58,7 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
                                 damage += fishingHook.retrieve(itemStack);
                             }
                         }
-                        itemStack.hurtAndBreak(damage, player, hand.asEquipmentSlot());
+                        itemStack.hurtAndBreak(damage, player, LivingEntity.getSlotForHand(hand));
                     }
 
                     level.playSound(
@@ -85,7 +93,7 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
                         for (int i = 0; i < bobberAmount; i++) {
                             boolean canFishInLava = itemStack.is(JobsPlusToolsItems.NETHERITE_FISHING_ROD.get());
                             JobsPlusToolsFishingHook fishingHook = new JobsPlusToolsFishingHook(player, level, luck, lure, canFishInLava, i, bobberAmount);
-                            Projectile.spawnProjectile(fishingHook, serverLevel, itemStack);
+                            serverLevel.addFreshEntity(fishingHook);
                         }
                     }
 
@@ -95,6 +103,6 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
             }
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
     }
 }

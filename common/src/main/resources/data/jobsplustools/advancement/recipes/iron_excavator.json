@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:iron_excavator"
+        "recipe": "jobsplustools:iron_excavator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

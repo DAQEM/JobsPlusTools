@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:netherite_hatchet"
+        "recipe": "jobsplustools:netherite_hatchet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

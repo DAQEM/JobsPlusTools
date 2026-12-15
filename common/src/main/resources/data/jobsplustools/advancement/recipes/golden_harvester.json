@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:golden_harvester"
+        "recipe": "jobsplustools:golden_harvester"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

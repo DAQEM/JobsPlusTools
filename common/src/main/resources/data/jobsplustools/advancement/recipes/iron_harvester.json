@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:iron_harvester"
+        "recipe": "jobsplustools:iron_harvester"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

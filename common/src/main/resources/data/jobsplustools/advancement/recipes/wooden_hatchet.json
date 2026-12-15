@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:wooden_hatchet"
+        "recipe": "jobsplustools:wooden_hatchet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:diamond_trowel"
+        "recipe": "jobsplustools:diamond_trowel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

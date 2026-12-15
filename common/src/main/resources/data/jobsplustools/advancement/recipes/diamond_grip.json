@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:diamond_grip"
+        "recipe": "jobsplustools:diamond_grip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

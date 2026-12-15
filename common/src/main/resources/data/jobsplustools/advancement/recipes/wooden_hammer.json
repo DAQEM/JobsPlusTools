@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "jobsplustools:wooden_hammer"
+        "recipe": "jobsplustools:wooden_hammer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
