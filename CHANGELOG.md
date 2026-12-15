@@ -4,6 +4,13 @@ All notable changes to Jobs+ Tools are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.1.0-PR3] - 2026-12-16
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Changed
+- Changed Arc, Item Restrictions, and Jobs+ from required to optional dependencies (`suggests` on Fabric, `optional` on NeoForge) so Jobs+ Tools can be used standalone with only Knot installed.
+
 ## [9.1.0-PR2] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

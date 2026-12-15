@@ -35,21 +35,21 @@ side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "arc"
-type = "required"
+type = "optional"
 versionRange = "[${arc_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "itemrestrictions"
-type = "required"
+type = "optional"
 versionRange = "[${itemrestrictions_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "jobsplus"
-type = "required"
+type = "optional"
 versionRange = "[${jobsplus_version},)"
 ordering = "NONE"
 side = "BOTH"
