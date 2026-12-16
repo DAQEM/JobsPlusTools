@@ -58,7 +58,7 @@ public class WandItem extends DiggerItem {
             boolean changed = false;
             
             for (int i = 0; i < 3; i++) {
-                PotionStorageItemComponent component = JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.getOrDefault(stack, 
+                PotionStorageItemComponent component = JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.getOrDefault(stack,
                     new PotionStorageItemComponent(PotionContents.EMPTY, 0, maxCapacity, false)
                 );
 
