@@ -1,6 +1,6 @@
 package com.daqem.jobsplustools.client.item;
 
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +12,7 @@ public class ExperienceJarExperienceProperty implements ClampedItemPropertyFunct
 
     @Override
     public float unclampedCall(@NotNull ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int seed) {
-        var experienceComponent = itemStack.get(JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get());
+        var experienceComponent = JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.get(itemStack);
         if (experienceComponent != null) {
             int currentExperience = experienceComponent.experience();
             int capacity = experienceComponent.capacity();

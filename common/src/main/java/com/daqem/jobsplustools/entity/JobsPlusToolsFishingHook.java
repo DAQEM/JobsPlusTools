@@ -54,7 +54,7 @@ public class JobsPlusToolsFishingHook extends FishingHook {
 
         this.moveTo(spawnX, spawnY, spawnZ, playerYaw, playerPitch);
 
-        Vec3 velocity = new Vec3(-yawSin, Math.clamp(-(pitchSin / pitchCos), -5.0F, 5.0F), -yawCos);
+        Vec3 velocity = new Vec3(-yawSin, Mth.clamp(-(pitchSin / pitchCos), -5.0F, 5.0F), -yawCos);
         double vectorLength = velocity.length();
 
         velocity = velocity.multiply(
@@ -76,9 +76,9 @@ public class JobsPlusToolsFishingHook extends FishingHook {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_CAN_FISH_IN_LAVA, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.getEntityData().define(DATA_CAN_FISH_IN_LAVA, false);
     }
 
     public void jobsplustools$updateOwnerInfo(@Nullable FishingHook fishingHook) {
@@ -101,7 +101,7 @@ public class JobsPlusToolsFishingHook extends FishingHook {
             Player owner = this.getPlayerOwner();
             if (owner.fishing == this) {
                 List<JobsPlusToolsFishingHook> remainingHooks = player.jobsplustools$getFishingHooks();
-                owner.fishing = remainingHooks.isEmpty() ? null : remainingHooks.getLast();
+                owner.fishing = remainingHooks.isEmpty() ? null : remainingHooks.get(remainingHooks.size() - 1);
             }
         }
     }

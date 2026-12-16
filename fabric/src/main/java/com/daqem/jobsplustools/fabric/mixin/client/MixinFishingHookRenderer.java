@@ -9,14 +9,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Vanilla 1.21.1 only recognises {@code minecraft:fishing_rod} when it decides from which hand the fishing line starts,
- * so the line of our fishing rods would start from the wrong hand. NeoForge already patches this check.
+ * Vanilla 1.20.1 only recognises {@code minecraft:fishing_rod} when it decides from which hand the fishing line starts,
+ * so the line of our fishing rods would start from the wrong hand. Forge already patches this check.
  */
 @Mixin(FishingHookRenderer.class)
 public class MixinFishingHookRenderer {
 
     @ModifyExpressionValue(
-            method = "getPlayerHandPos",
+            method = "render(Lnet/minecraft/world/entity/projectile/FishingHook;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"

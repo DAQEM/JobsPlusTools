@@ -8,7 +8,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.daqem.jobsplustools.event.BreakBlockEvent;
 import com.daqem.jobsplustools.item.JobsPlusToolsItems;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,7 +28,6 @@ public class JobsPlusTools {
     );
 
     public static void init() {
-        JobsPlusToolsDataComponentTypes.COMPONENTS.register();
         JobsPlusToolsItems.ITEMS.register();
         JobsPlusToolsEntityTypes.ENTITY_TYPES.register();
         TABS.register();

@@ -4,6 +4,21 @@ All notable changes to Jobs+ Tools are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0-PR1] - 2026-12-16
+
+Minecraft 1.20.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Changed
+- Backported Jobs+ Tools `9.1.0-PR3` from Minecraft 1.21.1 to Minecraft 1.20.1 across Fabric and Forge (Java 17, Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Forge `47.4.29`, Parchment `2023.09.03`, Fabric Loom `1.10.5`, ModDevGradle `2.0.150`, Gradle `8.14.9`). All tools, tiers, modes, recipes, advancements, and item restrictions of 9.1.0-PR3 are kept, including the copper tools and lava fishing.
+- Forge replaces NeoForge: `jobsplustools-forge` takes the place of `jobsplustools-neoforge`, and the `com.daqem.jobsplustools.neoforge` package is now `com.daqem.jobsplustools.forge`.
+- Updated upstream DAQEM library dependencies to Knot `2.0.0-PR2`, and UILib, YAMLConfig, Arc, Item Restrictions, and Jobs+ `2.0.0-PR1`. Only Knot is required. Arc, Item Restrictions, and Jobs+ are still optional.
+- The item restrictions have `"required_mod": "jobsplus"`, so that Item Restrictions skips them without errors when Jobs+ is not installed.
+- **Commands and datapacks:** Minecraft 1.20.1 has no item components, so the mode, experience, and potions of an item are in its tag, under the same `jobsplustools:mode`, `jobsplustools:experience`, and `jobsplustools:potion_storage` ids. An item without the tag has the default value of its tier. The `contents` of `jobsplustools:potion_storage` have the format of a potion's tag, such as `{Potion: "minecraft:healing"}`.
+- Minecraft 1.20.1 decides by the class of an item which enchantments it can have, instead of by the `minecraft:enchantable` item tags. Trowels, wands, and wrenches can therefore also have Efficiency, Silk Touch, and Fortune, like all other digger items.
+- Our bows and fishing rods are in the common tags of each loader: `#c:bows` on Fabric, and `#forge:tools/bows` and `#forge:tools/fishing_rods` on Forge. They are still in `#c:tools/bow` and `#c:tools/fishing_rod` on both.
+- **Breaking for addons:** `JobsPlusToolsDataComponentTypes` is replaced by `JobsPlusToolsItemComponents`. Its `ItemComponentType`s have `get`, `set`, `has`, and `update` methods that take the item stack.
+- **Breaking for addons:** The `HammerItem`, `HarvesterItem`, and `LongswordItem` constructors take the attack damage as an `int`, like the vanilla classes they extend.
+
 ## [9.1.0-PR3] - 2026-12-16
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

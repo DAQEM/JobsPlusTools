@@ -1,11 +1,11 @@
 package com.daqem.jobsplustools.item;
 
 import com.daqem.jobsplustools.JobsPlusTools;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
+import com.daqem.jobsplustools.item.component.PotionContents;
 import com.daqem.jobsplustools.item.component.PotionStorageItemComponent;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,7 +13,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.DiggerItem;
@@ -21,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,7 +31,7 @@ public class WandItem extends DiggerItem {
     private final int maxCapacity;
 
     public WandItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
-        super(tier, TagKey.create(Registries.BLOCK, JobsPlusTools.API.getId("mineable/wand")), properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
+        super(attackDamage, attackSpeed, tier, TagKey.create(Registries.BLOCK, JobsPlusTools.API.getId("mineable/wand")), properties);
         this.maxCapacity = getCapacityForTier(tier);
     }
 
@@ -60,8 +58,7 @@ public class WandItem extends DiggerItem {
             boolean changed = false;
             
             for (int i = 0; i < 3; i++) {
-                PotionStorageItemComponent component = stack.getOrDefault(
-                    JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get(), 
+                PotionStorageItemComponent component = JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.getOrDefault(stack, 
                     new PotionStorageItemComponent(PotionContents.EMPTY, 0, maxCapacity, false)
                 );
 
@@ -73,7 +70,7 @@ public class WandItem extends DiggerItem {
 
                 if (!isSplash && !isLingering) continue;
 
-                PotionContents potionContents = potionStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+                PotionContents potionContents = PotionContents.of(potionStack);
                 if (!potionContents.hasEffects()) continue;
 
                 if (component.addPotion(stack, potionContents, isLingering) == InteractionResult.SUCCESS) {
@@ -99,12 +96,12 @@ public class WandItem extends DiggerItem {
             return InteractionResultHolder.pass(stack);
         }
 
-        PotionStorageItemComponent component = stack.get(JobsPlusToolsDataComponentTypes.POTION_STORAGE_ITEM_COMPONENT.get());
+        PotionStorageItemComponent component = JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.get(stack);
 
         if (component != null && component.charges() > 0) {
             if (!level.isClientSide()) {
                 ItemStack projectileStack = new ItemStack(component.isLingering() ? Items.LINGERING_POTION : Items.SPLASH_POTION);
-                projectileStack.set(DataComponents.POTION_CONTENTS, component.contents());
+                component.contents().applyTo(projectileStack);
 
                 // The thrown item decides whether the potion splashes or lingers
                 ThrownPotion thrownPotion = new ThrownPotion(level, player);
@@ -118,7 +115,7 @@ public class WandItem extends DiggerItem {
             if (!player.getAbilities().instabuild) {
                 if (component.consumeCharge(stack) == InteractionResult.CONSUME) {
                     player.setItemInHand(usedHand, stack);
-                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand));
+                    stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(usedHand));
                 }
             }
 

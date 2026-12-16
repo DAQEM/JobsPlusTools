@@ -1,7 +1,6 @@
 package com.daqem.jobsplustools.player;
 
 import com.daqem.jobsplustools.entity.JobsPlusToolsFishingHook;
-import net.minecraft.world.entity.projectile.FishingHook;
 
 import java.util.List;
 

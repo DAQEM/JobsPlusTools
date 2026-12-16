@@ -1,7 +1,7 @@
 package com.daqem.jobsplustools.item;
 
 import com.daqem.jobsplustools.JobsPlusTools;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.IMode;
 import com.daqem.jobsplustools.item.mode.type.IModeType;
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class TrowelItem extends DiggerItem {
     public TrowelItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
-        super(tier, TagKey.create(Registries.BLOCK, JobsPlusTools.API.getId("mineable/trowel")), properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
+        super(attackDamage, attackSpeed, tier, TagKey.create(Registries.BLOCK, JobsPlusTools.API.getId("mineable/trowel")), properties);
     }
 
     @Override
@@ -25,8 +25,8 @@ public class TrowelItem extends DiggerItem {
             return InteractionResult.PASS;
         }
 
-        if (context.getItemInHand().has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
-            ModeItemComponent modeItemComponent = context.getItemInHand().get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
+        if (JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.has(context.getItemInHand())) {
+            ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(context.getItemInHand());
             if (modeItemComponent != null) {
                 IModeType modeType = modeItemComponent.getModeType();
                 if (modeType instanceof MultiBlockPlacerType placerType) {

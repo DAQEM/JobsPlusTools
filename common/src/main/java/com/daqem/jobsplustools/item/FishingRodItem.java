@@ -1,7 +1,7 @@
 package com.daqem.jobsplustools.item;
 
 import com.daqem.jobsplustools.entity.JobsPlusToolsFishingHook;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.fishing.MultiBobberModes;
 import com.daqem.jobsplustools.item.mode.type.fishing.MultiBobberType;
@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
@@ -42,8 +41,8 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
         ItemStack itemStack = player.getItemInHand(hand);
         if (player.isCrouching()) return InteractionResultHolder.pass(itemStack);
 
-        if (itemStack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
-            ModeItemComponent modeItemComponent = itemStack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
+        if (JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.has(itemStack)) {
+            ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(itemStack);
 
             if (modeItemComponent != null && modeItemComponent.getModeType() instanceof MultiBobberType && player instanceof JobsPlusToolsPlayer jobsPlusToolsPlayer) {
                 List<JobsPlusToolsFishingHook> fishingHooks = jobsPlusToolsPlayer.jobsplustools$getFishingHooks();
@@ -58,7 +57,7 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
                                 damage += fishingHook.retrieve(itemStack);
                             }
                         }
-                        itemStack.hurtAndBreak(damage, player, LivingEntity.getSlotForHand(hand));
+                        itemStack.hurtAndBreak(damage, player, p -> p.broadcastBreakEvent(hand));
                     }
 
                     level.playSound(
@@ -88,8 +87,8 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem {
                         int modeIndex = modeItemComponent.availableModes().get(modeItemComponent.selectedMode());
                         MultiBobberModes selectedMode = MultiBobberModes.values()[modeIndex];
                         int bobberAmount = selectedMode.getAmount();
-                        int lure = (int) (EnchantmentHelper.getFishingTimeReduction(serverLevel, itemStack, player) * 20.0F);
-                        int luck = EnchantmentHelper.getFishingLuckBonus(serverLevel, itemStack, player);
+                        int lure = EnchantmentHelper.getFishingSpeedBonus(itemStack);
+                        int luck = EnchantmentHelper.getFishingLuckBonus(itemStack);
                         for (int i = 0; i < bobberAmount; i++) {
                             boolean canFishInLava = itemStack.is(JobsPlusToolsItems.NETHERITE_FISHING_ROD.get());
                             JobsPlusToolsFishingHook fishingHook = new JobsPlusToolsFishingHook(player, level, luck, lure, canFishInLava, i, bobberAmount);

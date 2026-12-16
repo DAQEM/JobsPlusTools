@@ -21,7 +21,7 @@ public abstract class BlockReplacerType extends BlockBreakerType {
         if (result.shouldBreak()) {
             breakBlock(player, pos, level);
             if (blockState.getDestroySpeed(level, pos) == 0.0F) {
-                player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                player.getMainHandItem().hurtAndBreak(1, player, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
             }
         }
 

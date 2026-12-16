@@ -1,4 +1,5 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
     "id": "jobsplustools:golden_fishing_rod"
   },
@@ -11,7 +12,7 @@
   "conditions": [
     {
       "type": "arc:item",
-      "check_components": false,
+      "check_components": "none",
       "item": {
         "id": "jobsplustools:golden_fishing_rod"
       }

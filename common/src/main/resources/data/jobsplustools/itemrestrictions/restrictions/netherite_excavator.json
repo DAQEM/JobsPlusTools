@@ -1,4 +1,5 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
     "id": "jobsplustools:netherite_excavator"
   },
@@ -13,7 +14,7 @@
   "conditions": [
     {
       "type": "arc:item",
-      "check_components": false,
+      "check_components": "none",
       "item": {
         "id": "jobsplustools:netherite_excavator"
       }

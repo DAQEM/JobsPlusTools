@@ -6,23 +6,17 @@ import com.daqem.jobsplustools.item.mode.type.IModeType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 
 public record ModeItemComponent(
         ResourceLocation modeType,
@@ -30,26 +24,16 @@ public record ModeItemComponent(
         List<Integer> availableModes
 ) implements TooltipProvider {
 
-    public static final Codec<ModeItemComponent> CODEC = Codec.lazyInitialized(() ->
-            RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<ModeItemComponent> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
                     ResourceLocation.CODEC.fieldOf("type").forGetter(ModeItemComponent::modeType),
                     Codec.INT.fieldOf("selected").forGetter(ModeItemComponent::selectedMode),
                     Codec.list(Codec.INT).fieldOf("available").forGetter(ModeItemComponent::availableModes)
-            ).apply(instance, ModeItemComponent::new))
-    );
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, ModeItemComponent> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
-            ModeItemComponent::modeType,
-            ByteBufCodecs.INT,
-            ModeItemComponent::selectedMode,
-            ByteBufCodecs.INT.apply(ByteBufCodecs.list()),
-            ModeItemComponent::availableModes,
-            ModeItemComponent::new
+            ).apply(instance, ModeItemComponent::new)
     );
 
     @Override
-    public void addToTooltip(Item.@NotNull TooltipContext tooltipContext, @NotNull Consumer<Component> consumer, @NotNull TooltipFlag tooltipFlag) {
+    public void addToTooltip(@NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag) {
         IModeType modeType = this.getModeType();
         if (modeType != null) {
             Class<? extends IMode> modeClass = modeType.getModeClass();
@@ -63,7 +47,7 @@ public record ModeItemComponent(
             }
 
             if (availableModes.isEmpty()) {
-                consumer.accept(JobsPlusTools.API.translatable("tooltip.no_modes").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+                tooltip.add(JobsPlusTools.API.translatable("tooltip.no_modes").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
                 return;
             }
             MutableComponent modes = JobsPlusTools.API.literal("").copy();
@@ -82,14 +66,14 @@ public record ModeItemComponent(
                 }
                 modes.append(component);
             }
-            consumer.accept(JobsPlusTools.API.translatable("tooltip.modes", modes).copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
-            consumer.accept(JobsPlusTools.API.translatable("tooltip.switch_mode").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+            tooltip.add(JobsPlusTools.API.translatable("tooltip.modes", modes).copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+            tooltip.add(JobsPlusTools.API.translatable("tooltip.switch_mode").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
         }
     }
 
     public boolean switchMode(ItemStack itemStack) {
         ItemStack defaultInstance = itemStack.getItem().getDefaultInstance();
-        ModeItemComponent defaultComponent = defaultInstance.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
+        ModeItemComponent defaultComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(defaultInstance);
 
         List<Integer> correctModes = (defaultComponent != null) ? defaultComponent.availableModes() : this.availableModes();
 
@@ -97,8 +81,7 @@ public record ModeItemComponent(
             return false;
         }
 
-        itemStack.update(
-                JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get(),
+        JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.update(itemStack,
                 this,
                 x -> {
                     int nextIndex = correctModes.indexOf(x.selectedMode()) + 1;

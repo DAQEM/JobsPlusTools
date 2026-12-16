@@ -1,7 +1,7 @@
 package com.daqem.jobsplustools.item.mode;
 
 import com.daqem.jobsplustools.JobsPlusTools;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public interface ModeItem extends ItemLike {
     List<IMode> getAvailableModes();
 
     default IMode getDefaultMode() {
-        return getAvailableModes().getFirst();
+        return getAvailableModes().get(0);
     }
 
     default IMode getNextMode(ItemStack stack) {
@@ -72,9 +72,8 @@ public interface ModeItem extends ItemLike {
     class ModeItemSerializer {
 
         public static void serialize(@NotNull ItemStack stack, IMode mode, ModeItem item) {
-            stack.update(
-                    JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get(),
-                    Objects.requireNonNull(stack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())),
+            JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.update(stack,
+                    Objects.requireNonNull(JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(stack)),
                     x -> new ModeItemComponent(
                             x.modeType(),
                             item.getAvailableModes().indexOf(mode),
@@ -84,10 +83,10 @@ public interface ModeItem extends ItemLike {
         }
 
         public static IMode deserialize(ItemStack stack, ModeItem item) {
-            if (!stack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
+            if (!JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.has(stack)) {
                 return item.getDefaultMode();
             }
-            return item.getAvailableModes().get(Objects.requireNonNull(stack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())).selectedMode());
+            return item.getAvailableModes().get(Objects.requireNonNull(JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(stack)).selectedMode());
         }
     }
 }

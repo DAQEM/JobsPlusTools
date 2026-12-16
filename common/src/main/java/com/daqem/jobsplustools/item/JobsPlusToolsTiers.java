@@ -1,33 +1,30 @@
 package com.daqem.jobsplustools.item;
 
 import com.google.common.base.Suppliers;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
 /**
- * The tool tiers of Jobs+ Tools that Minecraft 1.21.1 doesn't have in {@link net.minecraft.world.item.Tiers}.
+ * The tool tiers of Jobs+ Tools that Minecraft 1.20.1 doesn't have in {@link net.minecraft.world.item.Tiers}.
  */
 public enum JobsPlusToolsTiers implements Tier {
 
-    // Same values as ToolMaterial.COPPER in later Minecraft versions, where copper tools can't mine what stone tools can't mine either.
-    COPPER(BlockTags.INCORRECT_FOR_STONE_TOOL, 190, 5.0F, 1.0F, 13, () -> Ingredient.of(Items.COPPER_INGOT));
+    // Same values as ToolMaterial.COPPER in later Minecraft versions. Copper tools have the mining level of stone tools.
+    COPPER(1, 190, 5.0F, 1.0F, 13, () -> Ingredient.of(Items.COPPER_INGOT));
 
-    private final TagKey<Block> incorrectBlocksForDrops;
+    private final int level;
     private final int uses;
     private final float speed;
     private final float attackDamageBonus;
     private final int enchantmentValue;
     private final Supplier<Ingredient> repairIngredient;
 
-    JobsPlusToolsTiers(TagKey<Block> incorrectBlocksForDrops, int uses, float speed, float attackDamageBonus, int enchantmentValue, Supplier<Ingredient> repairIngredient) {
-        this.incorrectBlocksForDrops = incorrectBlocksForDrops;
+    JobsPlusToolsTiers(int level, int uses, float speed, float attackDamageBonus, int enchantmentValue, Supplier<Ingredient> repairIngredient) {
+        this.level = level;
         this.uses = uses;
         this.speed = speed;
         this.attackDamageBonus = attackDamageBonus;
@@ -51,8 +48,8 @@ public enum JobsPlusToolsTiers implements Tier {
     }
 
     @Override
-    public @NotNull TagKey<Block> getIncorrectBlocksForDrops() {
-        return this.incorrectBlocksForDrops;
+    public int getLevel() {
+        return this.level;
     }
 
     @Override
