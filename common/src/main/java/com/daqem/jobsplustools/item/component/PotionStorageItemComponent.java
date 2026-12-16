@@ -31,7 +31,7 @@ public record PotionStorageItemComponent(PotionContents contents, int charges, i
             tooltip.add(JobsPlusTools.API.translatable("tooltip.wand.shoot").withStyle(ChatFormatting.GRAY));
             PotionUtils.addPotionTooltip(this.contents().getAllEffects(), tooltip, 1.0F);
             tooltip.add(JobsPlusTools.API.translatable("tooltip.potion_storage.charges", this.charges(), this.capacity()).withStyle(ChatFormatting.GRAY));
-            tooltip.add(JobsPlusTools.API.translatable("tooltip.potion_storage.type", 
+            tooltip.add(JobsPlusTools.API.translatable("tooltip.potion_storage.type",
                 this.isLingering() ? 
                     JobsPlusTools.API.translatable("tooltip.potion_storage.type.lingering") : 
                     JobsPlusTools.API.translatable("tooltip.potion_storage.type.splash")
