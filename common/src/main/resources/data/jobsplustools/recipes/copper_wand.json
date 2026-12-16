@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    " C ",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "B": {
+      "item": "jobsplustools:copper_grip"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    }
+  },
+  "result": {
+    "item": "jobsplustools:copper_wand",
+    "count": 1
+  }
+}

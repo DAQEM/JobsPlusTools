@@ -55,7 +55,7 @@ public abstract class MixinArmorStand extends LivingEntity {
             method = "interactAt",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/decoration/ArmorStand;getEquipmentSlotForItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EquipmentSlot;",
+                    target = "Lnet/minecraft/world/entity/Mob;getEquipmentSlotForItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EquipmentSlot;",
                     shift = At.Shift.BEFORE
             ),
             locals = LocalCapture.CAPTURE_FAILHARD,
@@ -147,7 +147,7 @@ public abstract class MixinArmorStand extends LivingEntity {
                     // Cost is 1 durability per 4 points repaired (rounded up)
                     int costToWrench = (int) Math.ceil((double) totalRepaired / 4.0);
 
-                    itemStack.hurtAndBreak(costToWrench, player, LivingEntity.getSlotForHand(hand));
+                    itemStack.hurtAndBreak(costToWrench, player, p -> p.broadcastBreakEvent(hand));
 
                     // Play an anvil sound to indicate repair success
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(),

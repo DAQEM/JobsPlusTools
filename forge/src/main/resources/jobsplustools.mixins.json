@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.daqem.jobsplustools.forge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
+  "minVersion": "0.8",
+  "mixins": [
+    "MixinBlockBehaviour"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

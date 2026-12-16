@@ -1,6 +1,6 @@
 package com.daqem.jobsplustools.item;
 
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.IMode;
 import com.daqem.jobsplustools.item.mode.replacer.MultiBlockReplacerMode;
@@ -15,7 +15,6 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -23,8 +22,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class HarvesterItem extends HoeItem {
 
-    public HarvesterItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
-        super(tier, properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
+    public HarvesterItem(Tier tier, int attackDamage, float attackSpeed, Properties properties) {
+        super(tier, attackDamage, attackSpeed, properties);
     }
 
     @Override
@@ -47,8 +46,8 @@ public class HarvesterItem extends HoeItem {
         }
 
         ItemStack stack = context.getItemInHand();
-        if (stack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
-            ModeItemComponent modeComponent = stack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
+        if (JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.has(stack)) {
+            ModeItemComponent modeComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(stack);
 
             if (modeComponent != null) {
                 IModeType modeType = modeComponent.getModeType();

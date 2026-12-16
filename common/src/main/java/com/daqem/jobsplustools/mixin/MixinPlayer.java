@@ -2,7 +2,6 @@ package com.daqem.jobsplustools.mixin;
 
 import com.daqem.jobsplustools.entity.JobsPlusToolsFishingHook;
 import com.daqem.jobsplustools.player.JobsPlusToolsPlayer;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

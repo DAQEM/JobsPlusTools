@@ -8,7 +8,7 @@ import com.daqem.jobsplustools.entity.JobsPlusToolsEntityTypes;
 import com.daqem.jobsplustools.item.CompoundBowItem;
 import com.daqem.jobsplustools.item.FishingRodItem;
 import com.daqem.jobsplustools.item.WandItem;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.knot.Knot;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.entity.FishingHookRenderer;
@@ -22,14 +22,14 @@ import java.util.function.BiConsumer;
 
 public class JobsPlusToolsClient {
 
-    public static final ResourceLocation PULL = ResourceLocation.withDefaultNamespace("pull");
-    public static final ResourceLocation PULLING = ResourceLocation.withDefaultNamespace("pulling");
-    public static final ResourceLocation CAST = ResourceLocation.withDefaultNamespace("cast");
+    public static final ResourceLocation PULL = new ResourceLocation("pull");
+    public static final ResourceLocation PULLING = new ResourceLocation("pulling");
+    public static final ResourceLocation CAST = new ResourceLocation("cast");
     public static final ResourceLocation EXPERIENCE = JobsPlusTools.API.getId("experience");
     public static final ResourceLocation POTION_CHARGES = JobsPlusTools.API.getId("potion_charges");
 
     private static final ClampedItemPropertyFunction PULL_PROPERTY = (stack, level, entity, seed) ->
-            entity == null || entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F;
+            entity == null || entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
     private static final ClampedItemPropertyFunction PULLING_PROPERTY = (stack, level, entity, seed) ->
             entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
     private static final ClampedItemPropertyFunction CAST_PROPERTY = (stack, level, entity, seed) -> {
@@ -63,7 +63,7 @@ public class JobsPlusToolsClient {
             if (item instanceof WandItem) {
                 registrar.register(item, POTION_CHARGES, potionCharges);
             }
-            if (item.components().has(JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get())) {
+            if (JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.getDefault(item) != null) {
                 registrar.register(item, EXPERIENCE, experience);
             }
         }

@@ -4,48 +4,34 @@ import com.daqem.jobsplustools.JobsPlusTools;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipProvider;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 public record ExperienceItemComponent(int experience, int capacity) implements TooltipProvider {
 
-    public static final Codec<ExperienceItemComponent> CODEC = Codec.lazyInitialized(() -> RecordCodecBuilder.create(
+    public static final Codec<ExperienceItemComponent> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.INT.fieldOf("experience").forGetter(ExperienceItemComponent::experience),
                     Codec.INT.fieldOf("capacity").forGetter(ExperienceItemComponent::capacity)
-            ).apply(instance, ExperienceItemComponent::new
-    )));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, ExperienceItemComponent> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT,
-            ExperienceItemComponent::experience,
-            ByteBufCodecs.INT,
-            ExperienceItemComponent::capacity,
-            ExperienceItemComponent::new
+            ).apply(instance, ExperienceItemComponent::new)
     );
 
     @Override
-    public void addToTooltip(Item.@NotNull TooltipContext tooltipContext, @NotNull Consumer<Component> consumer, @NotNull TooltipFlag tooltipFlag) {
-        consumer.accept(JobsPlusTools.API.translatable("tooltip.experience", this.experience(), this.capacity()).withStyle(ChatFormatting.GRAY));
-        consumer.accept(JobsPlusTools.API.translatable("tooltip.experience.usage.insert").withStyle(ChatFormatting.GRAY));
-        consumer.accept(JobsPlusTools.API.translatable("tooltip.experience.usage.extract").withStyle(ChatFormatting.GRAY));
+    public void addToTooltip(@NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag) {
+        tooltip.add(JobsPlusTools.API.translatable("tooltip.experience", this.experience(), this.capacity()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(JobsPlusTools.API.translatable("tooltip.experience.usage.insert").withStyle(ChatFormatting.GRAY));
+        tooltip.add(JobsPlusTools.API.translatable("tooltip.experience.usage.extract").withStyle(ChatFormatting.GRAY));
     }
 
     public void extractExperience(ItemStack itemStack, int experienceToExtract) {
         int correctCapacity = getCorrectCapacity(itemStack);
 
         int newExperience = Math.max(0, this.experience - experienceToExtract);
-        itemStack.set(
-                JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get(),
+        JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.set(itemStack,
                 new ExperienceItemComponent(newExperience, correctCapacity)
         );
     }
@@ -54,14 +40,13 @@ public record ExperienceItemComponent(int experience, int capacity) implements T
         int correctCapacity = getCorrectCapacity(itemStack);
 
         int newExperience = Math.min(correctCapacity, this.experience + experienceToInsert);
-        itemStack.set(
-                JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get(),
+        JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.set(itemStack,
                 new ExperienceItemComponent(newExperience, correctCapacity)
         );
     }
 
     private int getCorrectCapacity(ItemStack stack) {
-        var defaultComp = stack.getItem().getDefaultInstance().get(JobsPlusToolsDataComponentTypes.EXPERIENCE_ITEM_COMPONENT.get());
+        var defaultComp = JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.get(stack.getItem().getDefaultInstance());
         return defaultComp != null ? defaultComp.capacity() : this.capacity;
     }
 }

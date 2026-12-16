@@ -5,7 +5,7 @@ import net.minecraft.world.item.Tier;
 
 public class HammerItem extends PickaxeItem {
 
-    public HammerItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
-        super(tier, properties.attributes(createAttributes(tier, attackDamage, attackSpeed)));
+    public HammerItem(Tier tier, int attackDamage, float attackSpeed, Properties properties) {
+        super(tier, attackDamage, attackSpeed, properties);
     }
 }

@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'fabric-loom'
 }
 
 dependencies {
@@ -13,11 +13,11 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
     modImplementation "com.daqem.knot:knot-fabric:${project.knot_version}"
-    modImplementation "com.daqem.uilib:uilib-fabric:${project.uilib_version}"
-    modImplementation "com.daqem.yamlconfig:yamlconfig-fabric:${project.yamlconfig_version}"
-    modImplementation "com.daqem.arc:arc-fabric:${project.arc_version}"
-    modImplementation "com.daqem.itemrestrictions:itemrestrictions-fabric:${project.itemrestrictions_version}"
-    modImplementation "com.daqem.jobsplus:jobsplus-fabric:${project.jobsplus_version}"
+
+    // Optional mods, only for the dev runs, so they don't end up in the published POM
+    ['uilib', 'yamlconfig', 'arc', 'itemrestrictions', 'jobsplus'].each { mod ->
+        modLocalRuntime "com.daqem.${mod}:${mod}-fabric:${project.property("${mod}_version")}"
+    }
 }
 
 apply from: rootProject.file("gradle/scripts/publishing.gradle")

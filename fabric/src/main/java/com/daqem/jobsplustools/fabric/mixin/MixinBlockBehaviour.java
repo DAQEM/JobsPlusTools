@@ -1,7 +1,6 @@
 package com.daqem.jobsplustools.fabric.mixin;
 
-import com.daqem.jobsplustools.JobsPlusTools;
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.IMode;
 import com.daqem.jobsplustools.item.mode.breaker.connected.ConnectedBlockBreakerModes;
@@ -36,9 +35,8 @@ public class MixinBlockBehaviour {
     )
     private float onGetDestroyProgress(float original, BlockState blockState, Player player, BlockGetter blockGetter, BlockPos blockPos) {
         ItemStack itemStack = player.getMainHandItem();
-        if (itemStack.isCorrectToolForDrops(blockState) && itemStack.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
-            ModeItemComponent modeItemComponent = itemStack.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
-            if (modeItemComponent == null) return original;
+        ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(itemStack);
+        if (modeItemComponent != null && itemStack.isCorrectToolForDrops(blockState)) {
             IModeType modeType = modeItemComponent.getModeType();
             IMode selectedMode = modeType.getSelectedMode(modeItemComponent);
             Level level = player.level();

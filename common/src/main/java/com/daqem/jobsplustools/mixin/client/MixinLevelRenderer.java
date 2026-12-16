@@ -1,6 +1,6 @@
 package com.daqem.jobsplustools.mixin.client;
 
-import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
 import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import com.daqem.jobsplustools.item.mode.IMode;
 import com.daqem.jobsplustools.item.mode.type.IModeType;
@@ -54,10 +54,8 @@ public abstract class MixinLevelRenderer {
             return;
 
         ItemStack mainHandItem = player.getMainHandItem();
-        if (mainHandItem.has(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get())) {
-            ModeItemComponent modeItemComponent = mainHandItem.get(JobsPlusToolsDataComponentTypes.MODE_ITEM_COMPONENT.get());
-            if (modeItemComponent == null) return;
-
+        ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(mainHandItem);
+        if (modeItemComponent != null) {
             BlockPos blockPos = blockHitResult.getBlockPos();
             BlockState blockState = level.getBlockState(blockPos);
             IModeType modeType = modeItemComponent.getModeType();
@@ -79,24 +77,21 @@ public abstract class MixinLevelRenderer {
 
             Collection<BlockPos> extraBlocks = Collections.emptyList();
 
-            switch (modeType) {
-                case MultiBlockBreakerType breaker ->
-                        extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
-                case ConnectedBlockBreakerType breaker ->
-                        extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
-                case MultiBlockReplacerType replacer ->
-                        extraBlocks = replacer.getBlocksToMine(selectedMode, player, level, blockPos).stream()
-                                .filter(pos -> !pos.equals(blockPos))
-                                .filter(pos -> {
-                                    BlockState stateAtPos = level.getBlockState(pos);
-                                    ReplaceableResult result = replacer.isReplaceable(stateAtPos);
-                                    return result.shouldBreak() || result.shouldPlace();
-                                })
-                                .collect(Collectors.toSet());
-                case MultiBlockPlacerType placer ->
-                        extraBlocks = placer.getBlocksToPlace(selectedMode, player, level, blockPos, blockHitResult.getDirection());
-                default -> {
-                }
+            if (modeType instanceof MultiBlockBreakerType breaker) {
+                extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
+            } else if (modeType instanceof ConnectedBlockBreakerType breaker) {
+                extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
+            } else if (modeType instanceof MultiBlockReplacerType replacer) {
+                extraBlocks = replacer.getBlocksToMine(selectedMode, player, level, blockPos).stream()
+                        .filter(pos -> !pos.equals(blockPos))
+                        .filter(pos -> {
+                            BlockState stateAtPos = level.getBlockState(pos);
+                            ReplaceableResult result = replacer.isReplaceable(stateAtPos);
+                            return result.shouldBreak() || result.shouldPlace();
+                        })
+                        .collect(Collectors.toSet());
+            } else if (modeType instanceof MultiBlockPlacerType placer) {
+                extraBlocks = placer.getBlocksToPlace(selectedMode, player, level, blockPos, blockHitResult.getDirection());
             }
 
             if (extraBlocks.isEmpty()) return;
