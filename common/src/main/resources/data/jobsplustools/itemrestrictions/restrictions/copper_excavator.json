@@ -1,0 +1,29 @@
+{
+  "required_mod": "jobsplus",
+  "icon": {
+    "id": "jobsplustools:copper_excavator"
+  },
+  "types": [
+    "craft",
+    "smelt",
+    "enchant",
+    "repair",
+    "item_break_block",
+    "hurt_entity"
+  ],
+  "conditions": [
+    {
+      "type": "arc:item",
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:copper_excavator"
+      }
+    },
+    {
+      "type": "jobsplus:job_level",
+      "inverted": true,
+      "job": "jobsplus:digger",
+      "level": 25
+    }
+  ]
+}

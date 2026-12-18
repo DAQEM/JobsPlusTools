@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:golden_harvester"
+    "id": "jobsplustools:golden_harvester"
   },
   "types": [
     "craft",
@@ -14,13 +15,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:golden_harvester"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:golden_harvester"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:farmer",
-      "level": 45
+      "level": 50
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "jobsplustools:item/wand_potion",
+  "textures": {
+    "layer0": "jobsplustools:item/golden_wand"
+  }
+}

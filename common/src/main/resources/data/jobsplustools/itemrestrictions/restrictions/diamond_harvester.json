@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:diamond_harvester"
+    "id": "jobsplustools:diamond_harvester"
   },
   "types": [
     "craft",
@@ -14,7 +15,10 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:diamond_harvester"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:diamond_harvester"
+      }
     },
     {
       "type": "jobsplus:job_level",

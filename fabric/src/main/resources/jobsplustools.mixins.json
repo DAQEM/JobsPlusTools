@@ -2,10 +2,13 @@
   "required": true,
   "package": "com.daqem.jobsplustools.fabric.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
   "minVersion": "0.8",
-  "client": [
-  ],
   "mixins": [
+    "MixinBlockBehaviour"
+  ],
+  "client": [
+    "client.MixinFishingHookRenderer"
   ],
   "injectors": {
     "defaultRequire": 1

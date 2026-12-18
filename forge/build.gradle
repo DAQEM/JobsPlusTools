@@ -1,151 +1,105 @@
 plugins {
-    id "com.github.johnrengelman.shadow" version "7.1.2"
-    id "com.matthewprenger.cursegradle" version "1.4.0"
-    id "com.modrinth.minotaur" version "2.+"
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
-architectury {
-    platformSetupLoomIde()
-    forge()
-}
+apply from: rootProject.file("gradle/scripts/publishing.gradle")
+apply from: rootProject.file("gradle/scripts/maven-publishing.gradle")
 
-loom {
-    accessWidenerPath = project(":common").loom.accessWidenerPath
-
-    forge {
-        convertAccessWideners = true
-        extraAccessWideners.add loom.accessWidenerPath.get().asFile.name
-
-        mixinConfig "jobsplustools-common.mixins.json"
-        mixinConfig "jobsplustools.mixins.json"
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    // Automatically enable AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
     }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        configureEach {
+            systemProperty('forge.enabledGameTestNamespaces', mod_id)
+            ideName = "Forge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            gameDirectory = this.mkdir(this.file("runs/client"))
+        }
+        data {
+            data()
+            gameDirectory = this.mkdir(this.file("runs/data"))
+            // DataGen can be run by - "./gradlew :forge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+            gameDirectory = this.mkdir(this.file("runs/server"))
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// Forge runs on SRG names, so the mixins need a refmap
+def mixinConfigs = ["${mod_id}-common.mixins.json".toString(), "${mod_id}.mixins.json".toString()]
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    mixinConfigs.each { config it }
+}
+
+// Forge 1.20.1 reads mixin configs from the manifest, not from the mods.toml
+jar {
+    manifest.attributes('MixinConfigs': mixinConfigs.join(','))
 }
 
 configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentForge.extendsFrom common
+    // Mods that are only needed in the dev runs, so they don't end up in the published POM
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+obfuscation {
+    // Adds modLocalRuntime, which remaps the SRG names of the mods to Mojang names
+    createRemappingConfiguration(configurations.localRuntime)
 }
 
 dependencies {
-    forge "net.minecraftforge:forge:${rootProject.forge_version}"
-    // Remove the next line if you don't want to depend on the API
-    modApi "dev.architectury:architectury-forge:${rootProject.architectury_version}"
+    annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+    // Knot contains MixinExtras for Forge, which has no version of its own
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
-}
+    modImplementation "com.daqem.knot:knot-forge:${project.knot_version}"
+    // ModDevGradle does not copy the dependencies to the variant it publishes
+    reobfRuntimeElements "com.daqem.knot:knot-forge:${project.knot_version}"
 
-processResources {
-    inputs.property "version", project.version
-    inputs.property "mod_id", project.mod_id
-    inputs.property "mod_name", project.mod_name
-    inputs.property "mod_description", project.mod_description
-    inputs.property "mod_author", project.mod_author
-    inputs.property "mod_license", project.mod_license
-    inputs.property "mod_repository", project.mod_repository
-
-    inputs.property "forge_loader_version", project.forge_loader_version
-    inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "architectury_version", project.architectury_version
-
-    filesMatching("META-INF/mods.toml") {
-        expand([
-                "version": project.version,
-                "mod_id": project.mod_id,
-                "mod_name": project.mod_name,
-                "mod_description": project.mod_description,
-                "mod_author": project.mod_author,
-                "mod_license": project.mod_license,
-                "mod_repository": project.mod_repository,
-
-                "forge_loader_version": project.forge_loader_version,
-                "minecraft_version": project.minecraft_version,
-                "architectury_version": project.architectury_version
-        ])
-    }
-
-    filesMatching("pack.mcmeta") {
-        expand "mod_name": project.mod_name
+    ['uilib', 'yamlconfig', 'arc', 'itemrestrictions', 'jobsplus'].each { mod ->
+        modLocalRuntime "com.daqem.${mod}:${mod}-forge:${project.property("${mod}_version")}"
     }
 }
 
-shadowJar {
-    exclude "fabric.mod.json"
-    exclude "architectury.common.json"
-
-    configurations = [project.configurations.shadowCommon]
-    archiveClassifier = "forge-dev-shadow"
-}
-
-remapJar {
-    input.set shadowJar.archiveFile
-    dependsOn shadowJar
-    archiveClassifier = "forge"
-}
-
-sourcesJar {
-    def commonSources = project(":common").sourcesJar
-    dependsOn commonSources
-    from commonSources.archiveFile.map { zipTree(it) }
-}
-
-remapSourcesJar {
-    archiveClassifier = "forge-sources"
-}
-
-components.java {
-    withVariantsFromConfiguration(project.configurations.shadowRuntimeElements) {
-        skip()
-    }
-}
-
-curseforge {
-    apiKey = System.getenv("CURSEFORGE_API_KEY")
-    project {
-        id = project.curse_forge_project_id
-        releaseType = project.release_type
-        changelogType = "markdown"
-        changelog = rootProject.file('changelog.md')
-
-        project.supported_minecraft_versions.split(',').each { version ->
-            addGameVersion version
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'forge')
         }
-
-        addGameVersion "Java 17"
-        addGameVersion "Forge"
-
-        relations {
-            project.curseforge_dependencies.split(',').each { dep ->
-                requiredDependency dep.trim()
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'forge')
             }
-        }
-
-        mainArtifact(remapJar) {
-            displayName = "$project.mod_name Forge $project.mod_version"
-        }
-
-        addArtifact(remapSourcesJar) {
-        }
-    }
-}
-
-modrinth {
-    token = System.getenv("MODRINTH_API_KEY")
-    projectId = project.modrinth_project_id
-    versionName = "$project.mod_name Forge $project.mod_version"
-    versionNumber = "$project.mod_version"
-    versionType = "$project.release_type"
-    uploadFile = remapJar
-    additionalFiles = [remapSourcesJar]
-    gameVersions = project.supported_minecraft_versions.split(',').toList()
-    loaders = ["forge"]
-    changelog = rootProject.file('changelog.md').text
-    dependencies {
-        project.modrinth_dependencies.split(',').each { dep ->
-            required.project dep
         }
     }
 }

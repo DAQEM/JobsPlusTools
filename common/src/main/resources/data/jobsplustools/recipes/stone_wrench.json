@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " C ",
+    "A  "
+  ],
+  "key": {
+    "A": {
+      "tag": "minecraft:stone_tool_materials"
+    },
+    "C": {
+      "item": "jobsplustools:stone_core"
+    }
+  },
+  "result": {
+    "item": "jobsplustools:stone_wrench",
+    "count": 1
+  }
+}

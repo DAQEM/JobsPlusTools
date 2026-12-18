@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:stone_longsword"
+    "id": "jobsplustools:stone_longsword"
   },
   "types": [
     "craft",
@@ -13,13 +14,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:stone_longsword"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:stone_longsword"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:hunter",
-      "level": 15
+      "level": 10
     }
   ]
 }

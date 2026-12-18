@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:wooden_excavator"
+    "id": "jobsplustools:wooden_excavator"
   },
   "types": [
     "craft",
@@ -13,7 +14,10 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:wooden_excavator"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:wooden_excavator"
+      }
     },
     {
       "type": "jobsplus:job_level",
