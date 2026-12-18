@@ -2,12 +2,19 @@
   "required": true,
   "package": "com.daqem.jobsplustools.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
   "minVersion": "0.8",
   "client": [
+    "client.MixinLevelRenderer"
   ],
   "mixins": [
     "MixinAbstractArrow",
-    "MixinPlayer"
+    "MixinArmorStand",
+    "MixinFishingHook",
+    "MixinItemEntity",
+    "MixinItemStack",
+    "MixinPlayer",
+    "MixinSmithingTransformRecipe"
   ],
   "injectors": {
     "defaultRequire": 1

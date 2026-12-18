@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:stone_hatchet"
+    "id": "jobsplustools:stone_hatchet"
   },
   "types": [
     "craft",
@@ -13,13 +14,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:stone_hatchet"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:stone_hatchet"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:lumberjack",
-      "level": 15
+      "level": 10
     }
   ]
 }

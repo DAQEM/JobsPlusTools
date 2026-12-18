@@ -1,0 +1,408 @@
+name: jobsplustools_gameplay
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  # Jobs+ locks the tools behind job levels. These commands do nothing on the NeoForge dev run, which only loads Knot.
+  - server.run_command: { command: "job set level alice jobsplus:farmer 50" }
+  - server.run_command: { command: "job set level alice jobsplus:lumberjack 50" }
+  - server.run_command: { command: "job set level alice jobsplus:digger 50" }
+  - server.run_command: { command: "job set level alice jobsplus:miner 50" }
+  - server.run_command: { command: "job set level alice jobsplus:builder 50" }
+  - server.run_command: { command: "job set level alice jobsplus:fisherman 50" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+  # Dry farmland turns back into dirt on random ticks, which would break the tilled block counts.
+  - server.run_command: { command: "gamerule random_tick_speed 0" }
+  - server.world.set_time: { time: 6000 }
+  - server.world.set_weather: { weather: "clear" }
+  - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+  - wait_until:
+      timeout_ticks: 100
+      interval_ticks: 2
+      actor: "client.alice"
+      call:
+        client.alice.screen.inspect: { save_as: ready }
+      expr: "!ready.open"
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: mods_loaded_and_datapack_reloads_cleanly
+    steps:
+      - server.hello: { save_as: srv }
+      - client.alice.hello: { save_as: cli }
+      - assert:
+          expr: "srv.mods contains 'jobsplustools' && srv.mods contains 'knot' && cli.mods contains 'jobsplustools' && cli.mods contains 'knot'"
+          message: "Jobs+ Tools and Knot must be loaded on both sides"
+      - server.datapack.reload: { save_as: reload }
+      - assert:
+          expr: "reload.ok && len(reload.errors) == 0"
+          message: "Datapack reload must succeed with zero errors"
+      - client.alice.i18n.get: { key: "item.jobsplustools.iron_hatchet", save_as: name }
+      - assert: { expr: "name.value == 'Iron Hatchet'", message: "Item translations must resolve on the client" }
+
+  - name: multi_block_outline_is_rendered
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:dirt" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_excavator", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_breaker", selected: 0, available: [0, 1] } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "outline_single_block" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_excavator", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_breaker", selected: 1, available: [0, 1] } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "outline_3x3", must_differ_from: "outline_single_block" }
+
+  - name: wand_potion_and_experience_jar_fill_are_rendered
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_wand", count: 1 }
+      # Wait until the "Chat messages can't be verified" toast is gone, because it would make every comparison differ.
+      - client.alice.wait_ticks: { ticks: 260 }
+      - client.alice.screenshot: { name: "wand_empty" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_wand", count: 1, components: { "jobsplustools:potion_storage": { contents: { potion: "minecraft:healing" }, charges: 27, capacity: 27, is_lingering: false } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "wand_healing", must_differ_from: "wand_empty", min_dssim: 0.002 }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_experience_jar", count: 1, components: { "jobsplustools:experience": { experience: 0, capacity: 100 } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "jar_empty" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_experience_jar", count: 1, components: { "jobsplustools:experience": { experience: 100, capacity: 100 } } }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.screenshot: { name: "jar_full", must_differ_from: "jar_empty", min_dssim: 0.002 }
+
+  - name: harvester_tills_3x3_for_one_damage_per_block
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:grass_block" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_harvester", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:crop_replacer", selected: 1, available: [0, 1] } } }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 3, 2], save_as: target }
+          expr: "target.block == 'minecraft:farmland'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "execute if items entity alice weapon.mainhand jobsplustools:iron_harvester[minecraft:damage=9]", save_as: damage }
+      - assert:
+          expr: "damage.success"
+          message: "Tilling 9 blocks must cost exactly 9 durability"
+      - server.run_command: { command: "fill -1 3 1 1 3 3 minecraft:glass replace minecraft:farmland", save_as: filled }
+      - assert:
+          expr: "filled.success && filled.result == 9"
+          message: "The harvester must till exactly the 3x3 area"
+
+  - name: harvester_tills_single_block_in_1x1_mode
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:grass_block" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_harvester", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:crop_replacer", selected: 0, available: [0, 1] } } }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 3, 2], save_as: target }
+          expr: "target.block == 'minecraft:farmland'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "execute if items entity alice weapon.mainhand jobsplustools:iron_harvester[minecraft:damage=1]", save_as: damage }
+      - assert:
+          expr: "damage.success"
+          message: "Tilling 1 block must cost exactly 1 durability"
+      - server.run_command: { command: "fill -1 3 1 1 3 3 minecraft:glass replace minecraft:farmland", save_as: filled }
+      - assert:
+          expr: "filled.success && filled.result == 1"
+          message: "1x1 mode must only till the targeted block"
+
+  - name: hatchet_strips_log
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.world.set_block: { pos: [0, 4, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [0, 5, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [0, 6, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [1, 7, 2], block: "minecraft:oak_log" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 10.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 10.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_hatchet", count: 1 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 5, 2], save_as: target }
+          expr: "target.block == 'minecraft:stripped_oak_log'"
+      - server.run_command: { command: "execute if items entity alice weapon.mainhand jobsplustools:iron_hatchet[minecraft:damage=1]", save_as: damage }
+      - assert:
+          expr: "damage.success"
+          message: "Stripping a log must cost 1 durability"
+
+  - name: hatchet_fells_connected_logs
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.run_command: { command: "effect give alice minecraft:haste 60 100 true" }
+      - server.world.set_block: { pos: [0, 4, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [0, 5, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [0, 6, 2], block: "minecraft:oak_log" }
+      - server.world.set_block: { pos: [1, 7, 2], block: "minecraft:oak_log" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 10.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 10.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_hatchet", count: 1 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 5, 2], save_as: target }
+          expr: "target.block == 'minecraft:air'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "execute if blocks 0 4 2 1 7 2 5 4 2 all", save_as: logs }
+      - assert:
+          expr: "logs.success"
+          message: "Breaking one log must break all connected logs"
+
+  - name: excavator_makes_path
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:grass_block" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_excavator", count: 1 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 3, 2], save_as: target }
+          expr: "target.block == 'minecraft:dirt_path'"
+      - server.run_command: { command: "execute if items entity alice weapon.mainhand jobsplustools:iron_excavator[minecraft:damage=1]", save_as: damage }
+      - assert:
+          expr: "damage.success"
+          message: "Making a path must cost 1 durability"
+
+  - name: excavator_digs_3x3
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.run_command: { command: "effect give alice minecraft:haste 60 100 true" }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:dirt" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_excavator", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_breaker", selected: 1, available: [0, 1] } } }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 3, 2], save_as: target }
+          expr: "target.block == 'minecraft:air'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "fill -1 3 1 1 3 3 minecraft:glass replace minecraft:air", save_as: filled }
+      - assert:
+          expr: "filled.success && filled.result == 9"
+          message: "3x3 mode must break exactly 9 blocks"
+
+  - name: hammer_mines_3x3
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.run_command: { command: "effect give alice minecraft:haste 60 100 true" }
+      - server.world.fill: { from: [-1, 3, 1], to: [1, 3, 3], block: "minecraft:andesite" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_hammer", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_breaker", selected: 1, available: [0, 1] } } }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 3, 2], save_as: target }
+          expr: "target.block == 'minecraft:air'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "fill -1 3 1 1 3 3 minecraft:glass replace minecraft:air", save_as: filled }
+      - assert:
+          expr: "filled.success && filled.result == 9"
+          message: "3x3 mode must break exactly 9 blocks"
+
+  - name: trowel_places_3x3
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 39.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 39.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_trowel", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_block_placer", selected: 1, available: [0, 1] } } }
+      - server.player.give: { name: "alice", item: "minecraft:dirt", count: 16 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.world.get_block: { pos: [0, 4, 2], save_as: target }
+          expr: "target.block == 'minecraft:dirt'"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "execute if items entity alice weapon.mainhand jobsplustools:iron_trowel[minecraft:damage=9]", save_as: damage }
+      - assert:
+          expr: "damage.success"
+          message: "Placing 9 blocks must cost 9 durability"
+      - server.run_command: { command: "fill -1 4 1 1 4 3 minecraft:glass replace minecraft:dirt", save_as: filled }
+      - assert:
+          expr: "filled.success && filled.result == 9"
+          message: "3x3 mode must place exactly 9 blocks"
+
+  - name: fishing_rod_casts_and_retrieves_two_bobbers
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 0.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 0.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_fishing_rod", count: 1, components: { "jobsplustools:mode": { type: "jobsplustools:multi_bobber", selected: 1, available: [0, 1] } } }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.run_command: { command: "execute if entity @e[type=minecraft:fishing_bobber]", save_as: hooks }
+          expr: "hooks.success && hooks.result == 2"
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.run_command: { command: "execute unless entity @e[type=minecraft:fishing_bobber]", save_as: gone }
+          expr: "gone.success"
+
+  - name: crouch_right_click_switches_mode
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: -60.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: -60.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_harvester", count: 1 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.key: { key: "key.keyboard.left.shift", action: "press" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.run_command: { command: "data get entity alice SelectedItem", save_as: held }
+          expr: "held.output contains 'selected: 1'"
+      - client.alice.input.key: { key: "key.keyboard.left.shift", action: "release" }
+
+  - name: wrench_toggles_armor_stand_arms
+    steps:
+      - server.run_command: { command: "kill @e[type=item]" }
+      - server.player.set_gamemode: { name: "alice", mode: "survival" }
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+      - server.world.clear_area: { from: [-8, 4, -8], to: [8, 9, 8] }
+      - server.run_command: { command: "kill @e[type=armor_stand]" }
+      - server.world.spawn_entity: { entity: "minecraft:armor_stand", pos: [0.5, 4.0, 2.5] }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 15.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 15.0 }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_wrench", count: 1 }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 2 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.run_command: { command: "execute if entity @e[type=armor_stand,nbt={ShowArms:1b}]", save_as: arms }
+          expr: "arms.success"
+      - server.run_command: { command: "kill @e[type=armor_stand]" }
+
+  - name: obtaining_ingredient_unlocks_recipe
+    steps:
+      - server.player.clear_inventory: { name: "alice" }
+      - server.run_command: { command: "advancement revoke alice only jobsplustools:recipes/iron_hatchet" }
+      - server.run_command: { command: "recipe take alice jobsplustools:iron_hatchet" }
+      - server.run_command: { command: "execute if entity @a[name=alice,advancements={jobsplustools:recipes/iron_hatchet=false}]", save_as: locked }
+      - assert: { expr: "locked.success", message: "The recipe advancement must exist and start locked" }
+      - server.player.give: { name: "alice", item: "jobsplustools:iron_core", count: 1 }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            server.run_command: { command: "execute if entity @a[name=alice,advancements={jobsplustools:recipes/iron_hatchet=true}]", save_as: unlocked }
+          expr: "unlocked.success"
+      - server.run_command: { command: "recipe take alice jobsplustools:iron_hatchet", save_as: taken }
+      - assert: { expr: "taken.success", message: "The advancement must have unlocked the iron hatchet recipe" }
