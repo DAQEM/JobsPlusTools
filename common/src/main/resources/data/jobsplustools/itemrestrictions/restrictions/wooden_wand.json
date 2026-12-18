@@ -1,0 +1,30 @@
+{
+  "required_mod": "jobsplus",
+  "icon": {
+    "id": "jobsplustools:wooden_wand"
+  },
+  "types": [
+    "craft",
+    "smelt",
+    "enchant",
+    "repair",
+    "item_break_block",
+    "hurt_entity",
+    "use_item"
+  ],
+  "conditions": [
+    {
+      "type": "arc:item",
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:wooden_wand"
+      }
+    },
+    {
+      "type": "jobsplus:job_level",
+      "inverted": true,
+      "job": "jobsplus:alchemist",
+      "level": 1
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:iron_harvester"
+    "id": "jobsplustools:iron_harvester"
   },
   "types": [
     "craft",
@@ -14,13 +15,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:iron_harvester"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:iron_harvester"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:farmer",
-      "level": 30
+      "level": 40
     }
   ]
 }

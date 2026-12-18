@@ -1,0 +1,30 @@
+{
+  "required_mod": "jobsplus",
+  "icon": {
+    "id": "jobsplustools:stone_wrench"
+  },
+  "types": [
+    "craft",
+    "smelt",
+    "enchant",
+    "repair",
+    "item_break_block",
+    "hurt_entity",
+    "use_item"
+  ],
+  "conditions": [
+    {
+      "type": "arc:item",
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:stone_wrench"
+      }
+    },
+    {
+      "type": "jobsplus:job_level",
+      "inverted": true,
+      "job": "jobsplus:smith",
+      "level": 10
+    }
+  ]
+}

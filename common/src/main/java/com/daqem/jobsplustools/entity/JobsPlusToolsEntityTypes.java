@@ -1,0 +1,32 @@
+package com.daqem.jobsplustools.entity;
+
+import com.daqem.jobsplustools.JobsPlusTools;
+import com.daqem.knot.Knot;
+import com.daqem.knot.registry.Registry;
+import com.daqem.knot.registry.RegistryEntry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+
+public interface JobsPlusToolsEntityTypes {
+
+    Registry<EntityType<?>> ENTITY_TYPES = Knot.REGISTRAR.createRegistry(BuiltInRegistries.ENTITY_TYPE, JobsPlusTools.MOD_ID);
+
+    RegistryEntry<EntityType<JobsPlusToolsFishingHook>> FISHING_HOOK = entityType(
+            "fishing_hook",
+            EntityType.Builder.<JobsPlusToolsFishingHook>of(
+                            JobsPlusToolsFishingHook::new,
+                            MobCategory.MISC
+                    )
+                    .noSave()
+                    .noSummon()
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(5)
+    );
+
+    static <T extends Entity> RegistryEntry<EntityType<T>> entityType(String id, EntityType.Builder<T> builder) {
+        return ENTITY_TYPES.register(id, () -> builder.build(JobsPlusTools.API.getId(id).toString()));
+    }
+}

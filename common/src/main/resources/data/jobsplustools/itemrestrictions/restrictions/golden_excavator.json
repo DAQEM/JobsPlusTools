@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:golden_excavator"
+    "id": "jobsplustools:golden_excavator"
   },
   "types": [
     "craft",
@@ -13,13 +14,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:golden_excavator"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:golden_excavator"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:digger",
-      "level": 45
+      "level": 50
     }
   ]
 }

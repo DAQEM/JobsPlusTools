@@ -12,7 +12,6 @@
     "sources": "${mod_repository}"
   },
   "license": "${mod_license}",
-  "icon": "assets/jobsplustools/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -23,12 +22,20 @@
     ]
   },
   "mixins": [
-    "jobsplustools.mixins.json",
-    "jobsplustools-common.mixins.json"
+    "jobsplustools-common.mixins.json",
+    "jobsplustools.mixins.json"
   ],
+  "accessWidener": "jobsplustools.accesswidener",
   "depends": {
-    "fabric": "*",
-    "minecraft": ">=${minecraft_version}",
-    "architectury": ">=${architectury_version}"
+    "fabricloader": ">=0.16.10",
+    "fabric-api": ">=${fabric_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "knot": ">=${knot_version}"
+  },
+  "suggests": {
+    "arc": ">=${arc_version}",
+    "itemrestrictions": ">=${itemrestrictions_version}",
+    "jobsplus": ">=${jobsplus_version}"
   }
 }

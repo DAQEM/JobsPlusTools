@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jobsplustools:item/diamond_wand"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "jobsplustools:potion_charges": 1
+      },
+      "model": "jobsplustools:item/diamond_wand_potion"
+    }
+  ]
+}

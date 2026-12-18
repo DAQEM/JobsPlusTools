@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:iron_hammer"
+    "id": "jobsplustools:iron_hammer"
   },
   "types": [
     "craft",
@@ -13,13 +14,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:iron_hammer"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:iron_hammer"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:miner",
-      "level": 30
+      "level": 40
     }
   ]
 }

@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:wooden_compound_bow"
+    "id": "jobsplustools:wooden_compound_bow"
   },
   "types": [
     "craft",
@@ -13,7 +14,10 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:wooden_compound_bow"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:wooden_compound_bow"
+      }
     },
     {
       "type": "jobsplus:job_level",

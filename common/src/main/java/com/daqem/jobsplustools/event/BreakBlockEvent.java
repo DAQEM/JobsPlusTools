@@ -1,33 +1,33 @@
 package com.daqem.jobsplustools.event;
 
-import com.daqem.jobsplustools.JobsPlusTools;
-import com.daqem.jobsplustools.item.breaker.BlockBreaker;
-import com.daqem.jobsplustools.item.replacer.BlockReplacer;
-import dev.architectury.event.EventResult;
-import dev.architectury.event.events.common.BlockEvent;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.item.Item;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
+import com.daqem.jobsplustools.item.component.ModeItemComponent;
+import com.daqem.jobsplustools.item.mode.IMode;
+import com.daqem.jobsplustools.item.mode.type.BlockBreakerType;
+import com.daqem.jobsplustools.player.JobsPlusToolsPlayer;
+import com.daqem.knot.events.EventResult;
+import com.daqem.knot.events.common.block.BlockEvent;
 import net.minecraft.world.item.ItemStack;
-
-import java.util.List;
 
 public class BreakBlockEvent {
 
     public static void registerEvent() {
-        BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
+        BlockEvent.BREAK_BLOCK.register((level, pos, state, player) -> {
 
             ItemStack itemStack = player.getMainHandItem();
-            Item item = itemStack.getItem();
 
-            if (!(item instanceof BlockReplacer) && item instanceof BlockBreaker blockBreaker) {
+            if (player instanceof JobsPlusToolsPlayer jobsPlusToolsPlayer
+                    && !jobsPlusToolsPlayer.jobsplustools$isBreakingBlock()
+                    && itemStack.isCorrectToolForDrops(state)) {
 
-                // Check if block is not broken by the breaker and if so, break the block
-                if (!(player.getEntityData().hasItem(BlockBreaker.BREAKER) && player.getEntityData().get(BlockBreaker.BREAKER))) {
-                    blockBreaker.breakBlocks(player, level, pos, state);
+                ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(itemStack);
+
+                if (modeItemComponent != null && modeItemComponent.getModeType() instanceof BlockBreakerType blockBreakerType) {
+                    IMode selectedMode = blockBreakerType.getSelectedMode(modeItemComponent);
+                    blockBreakerType.onBlockBreak(selectedMode, player, level, pos, state);
                 }
             }
-
-            return EventResult.pass();
+            return EventResult.PASS;
         });
     }
 }
