@@ -1,79 +1,131 @@
 package com.daqem.jobsplustools.item;
 
 import com.daqem.jobsplustools.JobsPlusTools;
-import com.google.common.base.Suppliers;
-import dev.architectury.registry.CreativeTabRegistry;
-import dev.architectury.registry.registries.DeferredRegister;
-import dev.architectury.registry.registries.Registrar;
-import dev.architectury.registry.registries.RegistrarManager;
-import dev.architectury.registry.registries.RegistrySupplier;
+import com.daqem.jobsplustools.item.component.ExperienceItemComponent;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
+import com.daqem.jobsplustools.item.component.ModeItemComponent;
+import com.daqem.jobsplustools.item.component.PotionContents;
+import com.daqem.jobsplustools.item.component.PotionStorageItemComponent;
+import com.daqem.jobsplustools.item.mode.type.IModeType;
+import com.daqem.knot.Knot;
+import com.daqem.knot.registry.Registry;
+import com.daqem.knot.registry.RegistryEntry;
+import com.daqem.knot.registry.creativetab.ItemPropertiesExtension;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Tiers;
 
-import java.util.function.Supplier;
+import java.util.List;
+import java.util.function.Function;
 
 public interface JobsPlusToolsItems {
 
-    Registrar<Item> ITEMS = JobsPlusTools.MANAGER.get().get(Registries.ITEM);
+    Registry<Item> ITEMS = Knot.REGISTRAR.createRegistry(BuiltInRegistries.ITEM, JobsPlusTools.MOD_ID);
 
-    RegistrySupplier<Item> WOODEN_LONGSWORD = ITEMS.register(JobsPlusTools.getId("wooden_longsword"), () -> new LongswordItem(Tiers.WOOD, 4, -2.4F, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("wooden_compound_bow"), () -> new CompoundBowItem(Tiers.WOOD, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("wooden_excavator"), () -> new ExcavatorItem(Tiers.WOOD, 1.5f, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_HAMMER = ITEMS.register(JobsPlusTools.getId("wooden_hammer"), () -> new HammerItem(Tiers.WOOD, 1, -2.8F, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_HATCHET = ITEMS.register(JobsPlusTools.getId("wooden_hatchet"), () -> new HatchetItem(Tiers.WOOD, 6.0f, -3.2F, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_HARVESTER = ITEMS.register(JobsPlusTools.getId("wooden_harvester"), () -> new HarvesterItem(Tiers.WOOD, 0, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> WOODEN_CORE = ITEMS.register(JobsPlusTools.getId("wooden_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
-    RegistrySupplier<Item> WOODEN_GRIP = ITEMS.register(JobsPlusTools.getId("wooden_grip"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
+    // WOODEN
+    RegistryEntry<Item> WOODEN_LONGSWORD = item("wooden_longsword", p -> new LongswordItem(Tiers.WOOD, 5, -3.2F, p));
+    RegistryEntry<Item> WOODEN_COMPOUND_BOW = item("wooden_compound_bow", p -> new CompoundBowItem(Tiers.WOOD, p));
+    RegistryEntry<Item> WOODEN_EXCAVATOR = item("wooden_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.WOOD, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> WOODEN_HAMMER = item("wooden_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.WOOD, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> WOODEN_HATCHET = item("wooden_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.WOOD, 6.0f, -3.2F, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> WOODEN_HARVESTER = item("wooden_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.WOOD, 0, -3.0F, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0))));
+    RegistryEntry<Item> WOODEN_TROWEL = item("wooden_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.WOOD, 0, -3.0F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0))));
+    RegistryEntry<Item> WOODEN_WRENCH = item("wooden_wrench", p -> new WrenchItem(Tiers.WOOD, 0, -3.0F, p));
+    RegistryEntry<Item> WOODEN_WAND = item("wooden_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.WOOD, 0, -3.0F, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 3, false)));
+    RegistryEntry<Item> WOODEN_EXPERIENCE_JAR = item("wooden_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 500)));
+    RegistryEntry<Item> WOODEN_CORE = item("wooden_core", Item::new);
+    RegistryEntry<Item> WOODEN_GRIP = item("wooden_grip", Item::new);
 
-    RegistrySupplier<Item> STONE_LONGSWORD = ITEMS.register(JobsPlusTools.getId("stone_longsword"), () -> new LongswordItem(Tiers.STONE, 4, -2.4F, new Item.Properties()));
-    RegistrySupplier<Item> STONE_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("stone_compound_bow"), () -> new CompoundBowItem(Tiers.STONE, new Item.Properties()));
-    RegistrySupplier<Item> STONE_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("stone_excavator"), () -> new ExcavatorItem(Tiers.STONE, 1.5f, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> STONE_HAMMER = ITEMS.register(JobsPlusTools.getId("stone_hammer"), () -> new HammerItem(Tiers.STONE, 1, -2.8F, new Item.Properties()));
-    RegistrySupplier<Item> STONE_HATCHET = ITEMS.register(JobsPlusTools.getId("stone_hatchet"), () -> new HatchetItem(Tiers.STONE, 7.0f, -3.2f, new Item.Properties()));
-    RegistrySupplier<Item> STONE_HARVESTER = ITEMS.register(JobsPlusTools.getId("stone_harvester"), () -> new HarvesterItem(Tiers.STONE, -1, -2.0f, new Item.Properties()));
-    RegistrySupplier<Item> STONE_CORE = ITEMS.register(JobsPlusTools.getId("stone_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
-    RegistrySupplier<Item> STONE_GRIP = ITEMS.register(JobsPlusTools.getId("stone_grip"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
+    // STONE
+    RegistryEntry<Item> STONE_LONGSWORD = item("stone_longsword", p -> new LongswordItem(Tiers.STONE, 5, -3.2F, p));
+    RegistryEntry<Item> STONE_COMPOUND_BOW = item("stone_compound_bow", p -> new CompoundBowItem(Tiers.STONE, p));
+    RegistryEntry<Item> STONE_EXCAVATOR = item("stone_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.STONE, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> STONE_HAMMER = item("stone_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.STONE, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> STONE_HATCHET = item("stone_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.STONE, 7.0f, -3.2f, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> STONE_HARVESTER = item("stone_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.STONE, -1, -2.0f, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0))));
+    RegistryEntry<Item> STONE_FISHING_ROD = item("stone_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(Tiers.STONE, p), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> STONE_TROWEL = item("stone_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.STONE, -1, -2.0f, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0))));
+    RegistryEntry<Item> STONE_WRENCH = item("stone_wrench", p -> new WrenchItem(Tiers.STONE, -1, -2.0f, p));
+    RegistryEntry<Item> STONE_WAND = item("stone_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.STONE, -1, -2.0f, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 9, false)));
+    RegistryEntry<Item> STONE_EXPERIENCE_JAR = item("stone_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 1000)));
+    RegistryEntry<Item> STONE_CORE = item("stone_core", Item::new);
+    RegistryEntry<Item> STONE_GRIP = item("stone_grip", Item::new);
 
-    RegistrySupplier<Item> IRON_LONGSWORD = ITEMS.register(JobsPlusTools.getId("iron_longsword"), () -> new LongswordItem(Tiers.IRON, 5, -2.4F, new Item.Properties()));
-    RegistrySupplier<Item> IRON_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("iron_compound_bow"), () -> new CompoundBowItem(Tiers.IRON, new Item.Properties()));
-    RegistrySupplier<Item> IRON_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("iron_excavator"), () -> new ExcavatorItem(Tiers.IRON, 1.5f, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> IRON_HAMMER = ITEMS.register(JobsPlusTools.getId("iron_hammer"), () -> new HammerItem(Tiers.IRON, 1, -2.8F, new Item.Properties()));
-    RegistrySupplier<Item> IRON_HATCHET = ITEMS.register(JobsPlusTools.getId("iron_hatchet"), () -> new HatchetItem(Tiers.IRON, 6.0f, -3.1f, new Item.Properties()));
-    RegistrySupplier<Item> IRON_HARVESTER = ITEMS.register(JobsPlusTools.getId("iron_harvester"), () -> new HarvesterItem(Tiers.IRON, -2, -1.0f, new Item.Properties()));
-    RegistrySupplier<Item> IRON_CORE = ITEMS.register(JobsPlusTools.getId("iron_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
-    RegistrySupplier<Item> IRON_GRIP = ITEMS.register(JobsPlusTools.getId("iron_grip"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
+    // COPPER
+    RegistryEntry<Item> COPPER_LONGSWORD = item("copper_longsword", p -> new LongswordItem(JobsPlusToolsTiers.COPPER, 5, -3.2F, p));
+    RegistryEntry<Item> COPPER_COMPOUND_BOW = item("copper_compound_bow", p -> new CompoundBowItem(JobsPlusToolsTiers.COPPER, p));
+    RegistryEntry<Item> COPPER_EXCAVATOR = item("copper_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(JobsPlusToolsTiers.COPPER, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> COPPER_HAMMER = item("copper_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(JobsPlusToolsTiers.COPPER, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> COPPER_HATCHET = item("copper_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(JobsPlusToolsTiers.COPPER, 7.0f, -3.2f, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> COPPER_HARVESTER = item("copper_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(JobsPlusToolsTiers.COPPER, -1, -2.0f, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0))));
+    RegistryEntry<Item> COPPER_FISHING_ROD = item("copper_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(JobsPlusToolsTiers.COPPER, p), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> COPPER_TROWEL = item("copper_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(JobsPlusToolsTiers.COPPER, -1, -2.0f, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> COPPER_WRENCH = item("copper_wrench", p -> new WrenchItem(JobsPlusToolsTiers.COPPER, -1, -2.0f, p));
+    RegistryEntry<Item> COPPER_WAND = item("copper_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(JobsPlusToolsTiers.COPPER, -1, -2.0f, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 9, false)));
+    RegistryEntry<Item> COPPER_EXPERIENCE_JAR = item("copper_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 1500)));
+    RegistryEntry<Item> COPPER_CORE = item("copper_core", Item::new);
+    RegistryEntry<Item> COPPER_GRIP = item("copper_grip", Item::new);
 
-    RegistrySupplier<Item> GOLDEN_LONGSWORD = ITEMS.register(JobsPlusTools.getId("golden_longsword"), () -> new LongswordItem(Tiers.GOLD, 5, -2.4F, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("golden_compound_bow"), () -> new CompoundBowItem(Tiers.GOLD, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("golden_excavator"), () -> new ExcavatorItem(Tiers.GOLD, 1.5f, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_HAMMER = ITEMS.register(JobsPlusTools.getId("golden_hammer"), () -> new HammerItem(Tiers.GOLD, 1, -2.8F, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_HATCHET = ITEMS.register(JobsPlusTools.getId("golden_hatchet"), () -> new HatchetItem(Tiers.GOLD, 5.5f, -3.1F, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_HARVESTER = ITEMS.register(JobsPlusTools.getId("golden_harvester"), () -> new HarvesterItem(Tiers.GOLD, -2, -0.5F, new Item.Properties()));
-    RegistrySupplier<Item> GOLDEN_CORE = ITEMS.register(JobsPlusTools.getId("golden_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
-    RegistrySupplier<Item> GOLDEN_GRIP = ITEMS.register(JobsPlusTools.getId("golden_grip"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
+    // IRON
+    RegistryEntry<Item> IRON_LONGSWORD = item("iron_longsword", p -> new LongswordItem(Tiers.IRON, 6, -3.1F, p));
+    RegistryEntry<Item> IRON_COMPOUND_BOW = item("iron_compound_bow", p -> new CompoundBowItem(Tiers.IRON, p));
+    RegistryEntry<Item> IRON_EXCAVATOR = item("iron_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.IRON, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> IRON_HAMMER = item("iron_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.IRON, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> IRON_HATCHET = item("iron_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.IRON, 6.0f, -3.1f, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> IRON_HARVESTER = item("iron_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.IRON, -2, -1.0f, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> IRON_FISHING_ROD = item("iron_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(Tiers.IRON, p), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> IRON_TROWEL = item("iron_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.IRON, -2, -1.0f, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> IRON_WRENCH = item("iron_wrench", p -> new WrenchItem(Tiers.IRON, -2, -1.0f, p));
+    RegistryEntry<Item> IRON_WAND = item("iron_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.IRON, -2, -1.0f, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 27, false)));
+    RegistryEntry<Item> IRON_EXPERIENCE_JAR = item("iron_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 2500)));
+    RegistryEntry<Item> IRON_CORE = item("iron_core", Item::new);
+    RegistryEntry<Item> IRON_GRIP = item("iron_grip", Item::new);
 
-    RegistrySupplier<Item> DIAMOND_LONGSWORD = ITEMS.register(JobsPlusTools.getId("diamond_longsword"), () -> new LongswordItem(Tiers.DIAMOND, 6, -2.4F, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("diamond_compound_bow"), () -> new CompoundBowItem(Tiers.DIAMOND, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("diamond_excavator"), () -> new ExcavatorItem(Tiers.DIAMOND, 1.5f, -3.0F, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_HAMMER = ITEMS.register(JobsPlusTools.getId("diamond_hammer"), () -> new HammerItem(Tiers.DIAMOND, 1, -2.8F, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_HATCHET = ITEMS.register(JobsPlusTools.getId("diamond_hatchet"), () -> new HatchetItem(Tiers.DIAMOND, 5.0f, -3.0f, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_HARVESTER = ITEMS.register(JobsPlusTools.getId("diamond_harvester"), () -> new HarvesterItem(Tiers.DIAMOND, -3, 0.0F, new Item.Properties()));
-    RegistrySupplier<Item> DIAMOND_CORE = ITEMS.register(JobsPlusTools.getId("diamond_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
-    RegistrySupplier<Item> DIAMOND_GRIP = ITEMS.register(JobsPlusTools.getId("diamond_grip"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB)));
+    // GOLDEN
+    RegistryEntry<Item> GOLDEN_LONGSWORD = item("golden_longsword", p -> new LongswordItem(Tiers.GOLD, 6, -3.0F, p));
+    RegistryEntry<Item> GOLDEN_COMPOUND_BOW = item("golden_compound_bow", p -> new CompoundBowItem(Tiers.GOLD, p));
+    RegistryEntry<Item> GOLDEN_EXCAVATOR = item("golden_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.GOLD, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3))));
+    RegistryEntry<Item> GOLDEN_HAMMER = item("golden_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.GOLD, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3))));
+    RegistryEntry<Item> GOLDEN_HATCHET = item("golden_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.GOLD, 5.5f, -3.1F, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> GOLDEN_HARVESTER = item("golden_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.GOLD, -2, -0.5F, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> GOLDEN_FISHING_ROD = item("golden_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(Tiers.GOLD, p), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> GOLDEN_TROWEL = item("golden_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.GOLD, -2, -0.5F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> GOLDEN_WRENCH = item("golden_wrench", p -> new WrenchItem(Tiers.GOLD, -2, -0.5F, p));
+    RegistryEntry<Item> GOLDEN_WAND = item("golden_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.GOLD, -2, -0.5F, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 27, false)));
+    RegistryEntry<Item> GOLDEN_EXPERIENCE_JAR = item("golden_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 4000)));
+    RegistryEntry<Item> GOLDEN_CORE = item("golden_core", Item::new);
+    RegistryEntry<Item> GOLDEN_GRIP = item("golden_grip", Item::new);
 
-    RegistrySupplier<Item> NETHERITE_LONGSWORD = ITEMS.register(JobsPlusTools.getId("netherite_longsword"), () -> new LongswordItem(Tiers.NETHERITE, 6, -2.4F, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_COMPOUND_BOW = ITEMS.register(JobsPlusTools.getId("netherite_compound_bow"), () -> new CompoundBowItem(Tiers.NETHERITE, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_EXCAVATOR = ITEMS.register(JobsPlusTools.getId("netherite_excavator"), () -> new ExcavatorItem(Tiers.NETHERITE, 1.5f, -3.0F, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_HAMMER = ITEMS.register(JobsPlusTools.getId("netherite_hammer"), () -> new HammerItem(Tiers.NETHERITE, 1, -2.8F, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_HATCHET = ITEMS.register(JobsPlusTools.getId("netherite_hatchet"), () -> new HatchetItem(Tiers.NETHERITE, 5.0f, -3.0F, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_HARVESTER = ITEMS.register(JobsPlusTools.getId("netherite_harvester"), () -> new HarvesterItem(Tiers.NETHERITE, -4, 0.0F, new Item.Properties().fireResistant()));
-    RegistrySupplier<Item> NETHERITE_CORE = ITEMS.register(JobsPlusTools.getId("netherite_core"), () -> new Item(new Item.Properties().arch$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB).fireResistant()));
+    // DIAMOND
+    RegistryEntry<Item> DIAMOND_LONGSWORD = item("diamond_longsword", p -> new LongswordItem(Tiers.DIAMOND, 7, -3.0F, p));
+    RegistryEntry<Item> DIAMOND_COMPOUND_BOW = item("diamond_compound_bow", p -> new CompoundBowItem(Tiers.DIAMOND, p));
+    RegistryEntry<Item> DIAMOND_EXCAVATOR = item("diamond_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.DIAMOND, 1.5f, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3))));
+    RegistryEntry<Item> DIAMOND_HAMMER = item("diamond_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.DIAMOND, 1, -3.2F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3))));
+    RegistryEntry<Item> DIAMOND_HATCHET = item("diamond_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.DIAMOND, 5.0f, -3.0f, p), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> DIAMOND_HARVESTER = item("diamond_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.DIAMOND, -3, 0.0F, p), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> DIAMOND_FISHING_ROD = item("diamond_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(Tiers.DIAMOND, p), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> DIAMOND_TROWEL = item("diamond_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.DIAMOND, -3, 0.0F, p), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> DIAMOND_WRENCH = item("diamond_wrench", p -> new WrenchItem(Tiers.DIAMOND, -3, 0.0F, p));
+    RegistryEntry<Item> DIAMOND_WAND = item("diamond_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.DIAMOND, -3, 0.0F, p), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 64, false)));
+    RegistryEntry<Item> DIAMOND_EXPERIENCE_JAR = item("diamond_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.stacksTo(1)), new ExperienceItemComponent(0, 10000)));
+    RegistryEntry<Item> DIAMOND_CORE = item("diamond_core", Item::new);
+    RegistryEntry<Item> DIAMOND_GRIP = item("diamond_grip", Item::new);
 
-    static void init() {
+    // NETHERITE
+    RegistryEntry<Item> NETHERITE_LONGSWORD = item("netherite_longsword", p -> new LongswordItem(Tiers.NETHERITE, 7, -3.0F, p.fireResistant()));
+    RegistryEntry<Item> NETHERITE_COMPOUND_BOW = item("netherite_compound_bow", p -> new CompoundBowItem(Tiers.NETHERITE, p.fireResistant()));
+    RegistryEntry<Item> NETHERITE_EXCAVATOR = item("netherite_excavator", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new ExcavatorItem(Tiers.NETHERITE, 1.5f, -3.2F, p.fireResistant()), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3, 4))));
+    RegistryEntry<Item> NETHERITE_HAMMER = item("netherite_hammer", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HammerItem(Tiers.NETHERITE, 1, -3.2F, p.fireResistant()), new ModeItemComponent(IModeType.MULTI_BLOCK_BREAKER_MODE.getId(), 0, List.of(0, 1, 2, 3, 4))));
+    RegistryEntry<Item> NETHERITE_HATCHET = item("netherite_hatchet", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HatchetItem(Tiers.NETHERITE, 5.0f, -3.0F, p.fireResistant()), new ModeItemComponent(IModeType.TREE_BREAKER_MODE.getId(), 0, List.of(0, 1))));
+    RegistryEntry<Item> NETHERITE_HARVESTER = item("netherite_harvester", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new HarvesterItem(Tiers.NETHERITE, -4, 0.0F, p.fireResistant()), new ModeItemComponent(IModeType.CROP_REPLACER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> NETHERITE_FISHING_ROD = item("netherite_fishing_rod", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new FishingRodItem(Tiers.NETHERITE, p.fireResistant()), new ModeItemComponent(IModeType.MULTI_BOBBER_MODE.getId(), 0, List.of(0, 1, 2, 3))));
+    RegistryEntry<Item> NETHERITE_TROWEL = item("netherite_trowel", p -> JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.withDefault(new TrowelItem(Tiers.NETHERITE, -4, 0.0f, p.fireResistant()), new ModeItemComponent(IModeType.MULTI_BLOCK_PLACER_MODE.getId(), 0, List.of(0, 1, 2))));
+    RegistryEntry<Item> NETHERITE_WRENCH = item("netherite_wrench", p -> new WrenchItem(Tiers.NETHERITE, -4, 0.0f, p.fireResistant()));
+    RegistryEntry<Item> NETHERITE_WAND = item("netherite_wand", p -> JobsPlusToolsItemComponents.POTION_STORAGE_ITEM_COMPONENT.withDefault(new WandItem(Tiers.NETHERITE, -4, 0.0F, p.fireResistant()), new PotionStorageItemComponent(PotionContents.EMPTY, 0, 128, false)));
+    RegistryEntry<Item> NETHERITE_EXPERIENCE_JAR = item("netherite_experience_jar", p -> JobsPlusToolsItemComponents.EXPERIENCE_ITEM_COMPONENT.withDefault(new Item(p.fireResistant().stacksTo(1)), new ExperienceItemComponent(0, 25000)));
+    RegistryEntry<Item> NETHERITE_CORE = item("netherite_core", p -> new Item(p.fireResistant()));
+
+    static <T extends Item> RegistryEntry<T> item(String id, Function<Item.Properties, T> constructor) {
+        return ITEMS.register(id, () -> constructor.apply(((ItemPropertiesExtension) new Item.Properties()).knot$tab(JobsPlusTools.JOBSPLUS_TOOLS_TAB.getKey())));
     }
 }

@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:diamond_hammer"
+    "id": "jobsplustools:diamond_hammer"
   },
   "types": [
     "craft",
@@ -13,7 +14,10 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:diamond_hammer"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:diamond_hammer"
+      }
     },
     {
       "type": "jobsplus:job_level",

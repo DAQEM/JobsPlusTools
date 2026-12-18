@@ -1,0 +1,119 @@
+package com.daqem.jobsplustools.mixin.client;
+
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
+import com.daqem.jobsplustools.item.component.ModeItemComponent;
+import com.daqem.jobsplustools.item.mode.IMode;
+import com.daqem.jobsplustools.item.mode.type.IModeType;
+import com.daqem.jobsplustools.item.mode.type.breaker.ConnectedBlockBreakerType;
+import com.daqem.jobsplustools.item.mode.type.breaker.MultiBlockBreakerType;
+import com.daqem.jobsplustools.item.mode.type.placer.MultiBlockPlacerType;
+import com.daqem.jobsplustools.item.mode.type.replacer.MultiBlockReplacerType;
+import com.daqem.jobsplustools.item.mode.type.replacer.result.ReplaceableResult;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.stream.Collectors;
+
+@Mixin(LevelRenderer.class)
+public abstract class MixinLevelRenderer {
+
+    @Shadow
+    private static void renderShape(PoseStack poseStack, VertexConsumer consumer, VoxelShape shape, double x, double y, double z, float red, float green, float blue, float alpha) {
+        throw new AssertionError();
+    }
+
+    @Inject(at = @At("TAIL"), method = "renderHitOutline")
+    private void jobsplustools$renderHitOutline(PoseStack poseStack, VertexConsumer consumer, Entity entity, double camX, double camY, double camZ, BlockPos hitPos, BlockState hitState, CallbackInfo ci) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        ClientLevel level = minecraft.level;
+        if (player == null || level == null) return;
+
+        HitResult hitResult = minecraft.hitResult;
+        if (!(hitResult instanceof BlockHitResult blockHitResult) || hitResult.getType() != HitResult.Type.BLOCK)
+            return;
+
+        ItemStack mainHandItem = player.getMainHandItem();
+        ModeItemComponent modeItemComponent = JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(mainHandItem);
+        if (modeItemComponent != null) {
+            BlockPos blockPos = blockHitResult.getBlockPos();
+            BlockState blockState = level.getBlockState(blockPos);
+            IModeType modeType = modeItemComponent.getModeType();
+            if (modeType == null) return;
+            IMode selectedMode = modeType.getSelectedMode(modeItemComponent);
+            if (selectedMode == null) return;
+
+            // For Placer, we don't need correct tool check, but for others we might
+            if (!(modeType instanceof MultiBlockPlacerType) && !mainHandItem.isCorrectToolForDrops(blockState)) {
+                if (modeType instanceof MultiBlockReplacerType multiBlockReplacer) {
+                    ReplaceableResult result = multiBlockReplacer.isReplaceable(blockState);
+                    if (!result.shouldBreak() && !result.shouldPlace()) {
+                        return;
+                    }
+                } else {
+                    return;
+                }
+            }
+
+            Collection<BlockPos> extraBlocks = Collections.emptyList();
+
+            if (modeType instanceof MultiBlockBreakerType breaker) {
+                extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
+            } else if (modeType instanceof ConnectedBlockBreakerType breaker) {
+                extraBlocks = breaker.getBlocksToMine(selectedMode, player, level, blockPos);
+            } else if (modeType instanceof MultiBlockReplacerType replacer) {
+                extraBlocks = replacer.getBlocksToMine(selectedMode, player, level, blockPos).stream()
+                        .filter(pos -> !pos.equals(blockPos))
+                        .filter(pos -> {
+                            BlockState stateAtPos = level.getBlockState(pos);
+                            ReplaceableResult result = replacer.isReplaceable(stateAtPos);
+                            return result.shouldBreak() || result.shouldPlace();
+                        })
+                        .collect(Collectors.toSet());
+            } else if (modeType instanceof MultiBlockPlacerType placer) {
+                extraBlocks = placer.getBlocksToPlace(selectedMode, player, level, blockPos, blockHitResult.getDirection());
+            }
+
+            if (extraBlocks.isEmpty()) return;
+
+            for (BlockPos pos : extraBlocks) {
+                if (pos.equals(blockPos)) continue;
+
+                VoxelShape shape;
+                if (modeType instanceof MultiBlockPlacerType) {
+                    // Render full cube for placement preview
+                    shape = Shapes.block();
+                } else {
+                    BlockState stateAtPos = level.getBlockState(pos);
+                    if (stateAtPos.isAir() || !level.getWorldBorder().isWithinBounds(pos)) continue;
+                    shape = stateAtPos.getShape(level, pos, CollisionContext.of(player));
+                }
+
+                if (shape.isEmpty()) continue;
+
+                // Same color as vanilla's LevelRenderer#renderHitOutline
+                renderShape(poseStack, consumer, shape, pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ, 0.0F, 0.0F, 0.0F, 0.4F);
+            }
+        }
+    }
+}

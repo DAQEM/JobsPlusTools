@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:diamond_hatchet"
+    "id": "jobsplustools:diamond_hatchet"
   },
   "types": [
     "craft",
@@ -13,7 +14,10 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:diamond_hatchet"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:diamond_hatchet"
+      }
     },
     {
       "type": "jobsplus:job_level",

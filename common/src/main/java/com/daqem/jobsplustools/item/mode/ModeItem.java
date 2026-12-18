@@ -1,8 +1,9 @@
 package com.daqem.jobsplustools.item.mode;
 
 import com.daqem.jobsplustools.JobsPlusTools;
+import com.daqem.jobsplustools.item.component.JobsPlusToolsItemComponents;
+import com.daqem.jobsplustools.item.component.ModeItemComponent;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -12,16 +13,18 @@ import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
 
 public interface ModeItem extends ItemLike {
 
     default @NotNull IMode getActiveMode(ItemStack stack) {
-        return ModeItem.ModeItemSerializer.deserialize(stack.getOrCreateTag(), this);
+        return ModeItem.ModeItemSerializer.deserialize(stack, this);
     }
 
     default void setActiveMode(@NotNull ItemStack stack, @NotNull IMode mode) {
-        ModeItem.ModeItemSerializer.serialize(stack.getOrCreateTag(), mode, this);
+        ModeItem.ModeItemSerializer.serialize(stack, mode, this);
     }
+
     List<IMode> getAvailableModes();
 
     default IMode getDefaultMode() {
@@ -45,8 +48,9 @@ public interface ModeItem extends ItemLike {
 
     default List<Component> getModesTooltip(ItemStack stack) {
         List<IMode> availableModes = getAvailableModes();
-        if (availableModes.isEmpty()) return List.of(JobsPlusTools.translatable("tooltip.no_modes").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
-        MutableComponent modes = JobsPlusTools.literal("").copy();
+        if (availableModes.isEmpty())
+            return List.of(JobsPlusTools.API.translatable("tooltip.no_modes").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+        MutableComponent modes = JobsPlusTools.API.literal("").copy();
         for (IMode mode : availableModes) {
             MutableComponent component = mode.getName().copy();
 
@@ -57,24 +61,32 @@ public interface ModeItem extends ItemLike {
             }
 
             if (availableModes.indexOf(mode) != availableModes.size() - 1) {
-                component.append(JobsPlusTools.literal(", ").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+                component.append(JobsPlusTools.API.literal(", ").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
             }
             modes.append(component);
         }
-        return List.of(JobsPlusTools.translatable("tooltip.modes", modes).copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)),
-                JobsPlusTools.translatable("tooltip.switch_mode").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+        return List.of(JobsPlusTools.API.translatable("tooltip.modes", modes).copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)),
+                JobsPlusTools.API.translatable("tooltip.switch_mode").copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
     }
 
     class ModeItemSerializer {
 
-        public static final String MODE_TAG = "Mode";
-
-        public static void serialize(CompoundTag tag, IMode mode, ModeItem item) {
-            tag.putInt(MODE_TAG, item.getAvailableModes().indexOf(mode));
+        public static void serialize(@NotNull ItemStack stack, IMode mode, ModeItem item) {
+            JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.update(stack,
+                    Objects.requireNonNull(JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(stack)),
+                    x -> new ModeItemComponent(
+                            x.modeType(),
+                            item.getAvailableModes().indexOf(mode),
+                            x.availableModes()
+                    )
+            );
         }
 
-        public static IMode deserialize(CompoundTag tag, ModeItem item) {
-            return item.getAvailableModes().get(tag.getInt(MODE_TAG));
+        public static IMode deserialize(ItemStack stack, ModeItem item) {
+            if (!JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.has(stack)) {
+                return item.getDefaultMode();
+            }
+            return item.getAvailableModes().get(Objects.requireNonNull(JobsPlusToolsItemComponents.MODE_ITEM_COMPONENT.get(stack)).selectedMode());
         }
     }
 }

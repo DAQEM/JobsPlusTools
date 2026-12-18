@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AD",
+    "BCD",
+    " AD"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "jobsplustools:copper_grip"
+    },
+    "C": {
+      "item": "jobsplustools:copper_core"
+    },
+    "D": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "jobsplustools:copper_compound_bow",
+    "count": 1
+  }
+}

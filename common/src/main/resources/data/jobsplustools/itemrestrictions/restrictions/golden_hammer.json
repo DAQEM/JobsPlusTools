@@ -1,6 +1,7 @@
 {
+  "required_mod": "jobsplus",
   "icon": {
-    "item": "jobsplustools:golden_hammer"
+    "id": "jobsplustools:golden_hammer"
   },
   "types": [
     "craft",
@@ -13,13 +14,16 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "jobsplustools:golden_hammer"
+      "check_components": "none",
+      "item": {
+        "id": "jobsplustools:golden_hammer"
+      }
     },
     {
       "type": "jobsplus:job_level",
       "inverted": true,
       "job": "jobsplus:miner",
-      "level": 45
+      "level": 50
     }
   ]
 }
