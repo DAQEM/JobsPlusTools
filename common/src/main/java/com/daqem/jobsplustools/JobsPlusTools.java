@@ -7,6 +7,7 @@ import com.daqem.knot.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.daqem.jobsplustools.event.BreakBlockEvent;
+import com.daqem.jobsplustools.event.JobsPlusToolsEvents;
 import com.daqem.jobsplustools.item.JobsPlusToolsItems;
 import com.daqem.jobsplustools.item.component.JobsPlusToolsDataComponentTypes;
 
@@ -35,5 +36,6 @@ public class JobsPlusTools {
         TABS.register();
 
         BreakBlockEvent.registerEvent();
+        JobsPlusToolsEvents.registerEvents();
     }
 }
