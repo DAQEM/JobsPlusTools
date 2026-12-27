@@ -4,16 +4,13 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
-    "client.MixinLevelRenderer"
   ],
   "mixins": [
     "MixinAbstractArrow",
-    "MixinArmorStand",
     "MixinFishingHook",
     "MixinItemEntity",
     "MixinItemStack",
-    "MixinPlayer",
-    "MixinSmithingTransformRecipe"
+    "MixinPlayer"
   ],
   "injectors": {
     "defaultRequire": 1
