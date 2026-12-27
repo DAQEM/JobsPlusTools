@@ -48,7 +48,7 @@ legacyForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 // Forge runs on SRG names, so the mixins need a refmap
-def mixinConfigs = ["${mod_id}-common.mixins.json".toString(), "${mod_id}.mixins.json".toString()]
+def mixinConfigs = ["${mod_id}-common.mixins.json".toString()]
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
     mixinConfigs.each { config it }
