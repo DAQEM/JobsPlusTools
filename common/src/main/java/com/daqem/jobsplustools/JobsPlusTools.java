@@ -1,5 +1,6 @@
 package com.daqem.jobsplustools;
 
+import com.daqem.jobsplustools.event.ToolEvents;
 import com.daqem.jobsplustools.entity.JobsPlusToolsEntityTypes;
 import com.daqem.knot.Knot;
 import com.daqem.knot.registry.Registry;
@@ -35,5 +36,6 @@ public class JobsPlusTools {
         TABS.register();
 
         BreakBlockEvent.registerEvent();
+        ToolEvents.registerEvents();
     }
 }

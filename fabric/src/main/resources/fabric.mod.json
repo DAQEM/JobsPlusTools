@@ -22,8 +22,7 @@
     ]
   },
   "mixins": [
-    "jobsplustools-common.mixins.json",
-    "jobsplustools.mixins.json"
+    "jobsplustools-common.mixins.json"
   ],
   "accessWidener": "jobsplustools.accesswidener",
   "depends": {
